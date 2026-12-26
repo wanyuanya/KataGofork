@@ -133,7 +133,7 @@ jobs:
         run: |
           git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
           git cat-file blob d89b4cdd98662152b663406af0d62ae41dc8e803 > "$RUNNER_TEMP/semantic_probes.py"
-          git cat-file blob bddf7f1e5d7fbb9e6438076ebd173cb53bc8dc1b > fidelity-gaps.json
+          git cat-file blob 938f9aeef947f49497337e089503ac8835a39dfb > fidelity-gaps.json
       - name: Reproduce eight undetected counterexamples on checkpoint 20
         run: |
           set -euo pipefail

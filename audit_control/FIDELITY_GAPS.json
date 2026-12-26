@@ -248,5 +248,12 @@
     "run": 51935270567,
     "result": "10 successful jobs and 2 skips. Original 165 tests, 170 shuffle row comparisons, 1952 preserved paths. SARIF under katatank has 13 Python findings and no C++ findings. 13 C++ parser warnings at file level. Original Eigen build and runtests plus runoutputtests executed locally."
   },
-  "proposed_checkpoint45": "Move to wanyuanya/KataGofork. Preserve original master and both original Actions files. Check original OpenCL build on pushes, add a scheduled lightweight observer, compare independent process interruption against a continuous run, require frozen recovery and extension checks."
+  "proposed_checkpoint45": "Move to wanyuanya/KataGofork. Preserve original master and both original Actions files. Check original OpenCL build on pushes, add a scheduled lightweight observer, compare independent process interruption against a continuous run, require frozen recovery and extension checks.",
+  "checkpoint45_local": {
+    "status": "Candidate cloud audit pending",
+    "reference_repository": "wanyuan1369/KataGofork",
+    "current_repository": "wanyuanya/KataGofork",
+    "scope": "Synthetic b2c16, one device at a time. No live opponent, private weights, or arena submission.",
+    "interruption": "CPU and RTX 4060 Laptop SGD ran in three processes each. Stopped after row 16, resumed at row 12, exact 47 model entries, 35 optimizer slots and 2 SWA snapshots at row 24. The initial CUDA mismatch required deterministic kernels. CPU AdamW extension compared exactly at row 48."
+  }
 }
