@@ -41,12 +41,12 @@
   },
   ".github/workflows/katatank-audit.yml": {
     "status": "A",
-    "reason": "Run frozen disk shuffle regression, publish per-scope static findings and recheck live refs after long jobs.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Use current repository controller, require recovery tests, and run the original Linux OpenCL reference on push.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "353797c5b744f436e68a7055b16ae196fc74b0db"
+      "oid": "56d111a7d5650b92e331dffddf73c9860ae9fca6"
     }
   },
   "katatank/manifest.json": {
@@ -186,12 +186,12 @@
   },
   "katatank/preflight.sh": {
     "status": "A",
-    "reason": "Native C++ state bridge, exact upstream mapping or live preflight",
-    "reference": "1_work.zip verified referee; pinned KataGo commit and upstream_interfaces.json",
+    "reason": "Fetch the pristine master in the current fork and compare to live upstream.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "c7f719a1da956779755348c279dff7bfd5da8ea5"
+      "oid": "4340975b337fd54c7b370b1896157f61eda48834"
     }
   },
   "katatank/STATE_BRIDGE.md": {
@@ -226,22 +226,22 @@
   },
   "katatank/PROGRESS.json": {
     "status": "A",
-    "reason": "Record checkpoint 43 cloud evidence and open gaps without advancing release.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Preserve previous repository evidence, record verified head and unresolved port gaps.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "76740789ef6fe8bf5fa3c9f1f2c1084ccfe4f143"
+      "oid": "500ebb859ad00f4782d59d12d5e59ad86b8ff92e"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
     "status": "A",
-    "reason": "Document current controller bindings, source inventory, differential probes and observer scope.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Describe cross-process comparisons, scheduled observer and historical repository boundary.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "e58fd621baf6e116b4295f1eb36663f468a4f567"
+      "oid": "ec59ce078d50f7ccf947fd13dc5cbd5bbee40451"
     }
   },
   "katatank/puct_bridge.py": {
@@ -286,12 +286,12 @@
   },
   "AGENTS.md": {
     "status": "A",
-    "reason": "Exact upstream FPU component and persistent GitHub agent review contract",
-    "reference": "cpp/search/searchexplorehelpers.cpp lines 265–321; controller 7933f1ba6a2e554c183785f36a2ea4ce0c595542; prior CI 51895510130; PR #1",
+    "reason": "Point the frozen mirror instruction to the current fork. Retain all safeguards.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "bc12539a6daf09ccd02793200db63c1791337d7d"
+      "oid": "10a66093a28b1f42be48a6bc6db0eba516eefa04"
     }
   },
   "katatank/FPU_PORT.md": {
@@ -966,12 +966,12 @@
   },
   "katatank/synchronous_training.py": {
     "status": "A",
-    "reason": "Propagate the bounded shuffle configuration and count actual rows after per-group rounding.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Restore historical windows and pending cycle, seed and selected baseline. Retain the old new-window mode.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "61a0ab438d38f68b9b426e2c19db822ade2c2cf5"
+      "oid": "517fb34f2403ed8e48f0d0f7a7d07ee293589bfe"
     }
   },
   "katatank/cycle_smoke.py": {
@@ -986,12 +986,12 @@
   },
   "katatank/SYNCHRONOUS_PORT.md": {
     "status": "A",
-    "reason": "Document paired selection, continuity and validation split",
-    "reference": "python/train.py 960-968,1777-1803,1895-1926; python/muon/muon.py; cpp/neuralnet/nneval.cpp 865-1033; cpp/command/gatekeeper.cpp 590; controller 58f45e7a7c0b3724125897d660054f031fed9716",
+    "reason": "Document single-writer restart and extension, committed cursor and recovery limits.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "1e1f6ac7934c911e04e2d68e1f24abb60dfe7d64"
+      "oid": "77f5d2059ce0f108311b16c6e9f5559822008ba7"
     }
   },
   "katatank/gatekeeper.py": {
@@ -1262,6 +1262,36 @@
       "mode": "100644",
       "type": "blob",
       "oid": "379f72417a0a437e9037f5261a576807b3f9a14d"
+    }
+  },
+  ".github/workflows/katatank-watch.yml": {
+    "status": "A",
+    "reason": "Half-hourly GitHub-only drift check with immutable observer and no candidate code execution.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "a70465bb51bb6be6abc2e0f142869770d159e1ff"
+    }
+  },
+  "katatank/session_smoke.py": {
+    "status": "A",
+    "reason": "Freeze AdamW interrupted window, map continuation, exact optimizer state, tamper and writer tests.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "8f4717d63bf165ae4604d7103c6609173684fa42"
+    }
+  },
+  "katatank/training_session.py": {
+    "status": "A",
+    "reason": "Commit trusted disk record identities and exact row cursor together with the synchronized optimizer and SWA checkpoint.",
+    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "6cc5fc3d6d4336dfc5c688d2418b399a1d4e47f6"
     }
   }
 }

@@ -18,7 +18,7 @@ jobs:
       - name: Compare official, pristine fork and port
         run: |
           git fetch --no-tags https://github.com/lightvector/KataGo.git +master:refs/remotes/official/master
-          git fetch --no-tags https://github.com/wanyuan1369/KataGofork.git +master:refs/remotes/pristine/master
+          git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +master:refs/remotes/pristine/master
           set -o pipefail
           python katatank/audit.py refs/remotes/official/master refs/remotes/pristine/master HEAD | tee audit.json
       - name: Build supplied referee and run its original rule checks
@@ -88,6 +88,9 @@ jobs:
         run: python -m katatank.disk_smoke
       - name: Upstream two-phase and wave shuffle under spawn
         run: python -m katatank.shuffle_smoke
+      - name: Interrupt, resume and extend a persistent training window
+        if: matrix.suite == 'pipeline'
+        run: python -m katatank.session_smoke
       - name: AdamW and single-device Muon resume, batched leaves and paired feedback
         if: matrix.suite == 'pipeline'
         env:
@@ -131,10 +134,9 @@ jobs:
         if: matrix.suite == 'optimizer'
         run: python -m katatank.q_smoke
 
-  # Match the upstream ONNX CI fast/slow separation: expensive complete
-  # original Go build is manual, not a substitute for each tank regression.
+  # Execute upstream Linux OpenCL build and original Go tests alongside the tank regression.
   official-build-reference:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -218,13 +220,13 @@ jobs:
           path: codeql-results
 
   independent:
-    uses: wanyuan1369/KataGofork/.github/workflows/katatank-independent.yml@27fd3badfe90f3f8547c5b0dbf6e188c4461839b
+    uses: wanyuanya/KataGofork/.github/workflows/katatank-independent.yml@bf8ffeff775e676a7df8a8962e6e9e78f8e17fba
     permissions:
       contents: read
 
   live-recheck:
     name: Recheck live GitHub refs
-    needs: [audit, nn-smoke, codeql, independent]
+    needs: [audit, nn-smoke, codeql, independent, official-build-reference]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -236,7 +238,7 @@ jobs:
         run: |
           set -euo pipefail
           official=$(git ls-remote --exit-code https://github.com/lightvector/KataGo.git refs/heads/master | cut -f1)
-          refs=$(git ls-remote --exit-code https://github.com/wanyuan1369/KataGofork.git refs/heads/{master,katatank,audit-control})
+          refs=$(git ls-remote --exit-code https://github.com/wanyuanya/KataGofork.git refs/heads/{master,katatank,audit-control})
           echo "official $official"
           echo "$refs"
           echo "audited $GITHUB_SHA"

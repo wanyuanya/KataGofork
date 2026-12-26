@@ -7,3 +7,19 @@ Checkpoint 40 pilot CLI: --modes 2, --map-start, --max-memory-mib, --resume with
 The default keeps serial search and SGD. The optional `--leaf-batch 2` packs pending joint leaves into a network call after reserving a fixed wave. Its order and visit counts are checked by exact search replay. Wave selection differs from serial PUCT. This adapter does not implement the full C++ NN server or asynchronous search.
 
 The optional local feedback loop requires `--modes 2 --gate-maps N --gate-map-start J`. Reserve N validation maps from the train partition starting at J. Training ranges and recorded validation histories must remain disjoint. The final holdout stays separate. Both seat assignments use the same seed, budget and evaluator selection rule. Replay both terminal states and check the scores. Record the original inclusive score test in gate.json. Only a strict lead selects the challenger for the next local cycle. A tie or loss restores the complete incumbent including optimizer and SWA. Use selected_checkpoint and selected_sha256 in report.json for continuation. No automatic export. Small samples cannot demonstrate an improvement. Resume starts a new window.
+
+## Local interruption recovery
+
+Run under Linux or WSL from the repository root. A new recoverable run uses --recoverable with the same explicit model, archive, search and sample limits as a new synchronous run. This selects the verified disk window. Set --save-every-steps to a positive multiple of six. The default is 60. Each checkpoint uses a synchronized Lookahead boundary. For reproducible CUDA continuation the launcher requests deterministic kernels. Unsupported operations may fail explicitly.
+
+Use the same installation and training code for a restart. The command reads the original arguments from the run's own resume.json file.
+
+    python -m katatank.synchronous_training --continue-run /path/to/run
+
+After reaching the requested number of cycles, add one more cycle with the next map range.
+
+    python -m katatank.synchronous_training --continue-run /path/to/run --extend 1
+
+The journal publishes a complete checkpoint, verified disk row identities and digests, shuffle cursor and order digest, producer checkpoint, trained maps, RNG state and completed reports. A new process revalidates the files and recomputes the deterministic order. It redoes work after the last committed boundary. If interrupted during collection it redoes that generation from the last published state. Each attempt has its own directory so partially written files cannot overwrite committed rows. Keep the entire run directory. Orphaned attempts use extra disk space. Only one writer may hold the run lock. Use trusted local data. The digests detect accidental corruption and do not authenticate untrusted input. This has been exercised for process termination, not power loss or filesystem failure.
+
+The original --resume checkpoint option still opens a new window. It requires an explicit map offset. The persistent option preserves the selected incumbent and historical disk window across cycles. A bounded local comparison does not imply distributed training, gate parity, or deployment readiness.

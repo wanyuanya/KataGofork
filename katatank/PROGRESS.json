@@ -1,7 +1,7 @@
 {
   "baseline": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
-  "last_verified_port": "1bf1186cb65ee02d0a595dc5c84d0649877b50e3",
-  "controller_commit": "27fd3badfe90f3f8547c5b0dbf6e188c4461839b",
+  "last_verified_port": "c25a35f81f6c2991c5018f7f5f8e523bb6e50bda",
+  "controller_commit": "bf8ffeff775e676a7df8a8962e6e9e78f8e17fba",
   "stages": {
     "official_source": {
       "status": "passed",
@@ -25,7 +25,7 @@
     },
     "selfplay_training": {
       "status": "pending",
-      "blocker": "Checkpoint 43 passed all 9 executed jobs. Single-device AdamW and Muon, optimizer-state validation, batched inference and local paired continuation tested. Verified row-reference two-phase and wave shuffle under cloud audit. File-queue restart, train bucket accounting, asynchronous training, multiplayer selection and production export remain incomplete."
+      "blocker": "Single-device window, optimizer and synchronized restart exercised on local CPU and CUDA synthetic fixtures. Original two-phase and wave reference checks passed on checkpoint 44. Upstream train bucket scheduling, daemon recovery, distributed training, multiplayer selection and production export remain incomplete."
     },
     "export": {
       "status": "pending",
@@ -41,7 +41,7 @@
     "issue": "C++ random state mismatch at tick 64",
     "resolution": "Same compiled referee dynamic library; unchanged regression tests passed on 51894492685"
   },
-  "next": "Review the live read-only snapshot, current SHA, Actions, per-source inventory, and open gaps before editing. Prioritize search graph lifecycle and crash-safe queue recovery. Avoid strength trials and automatic promotion.",
+  "next": "Review current repository runs and check latest GitHub heads. Prioritize simultaneous search graph catch-up, persistent bias/cache, original train bucket and public state equivalence. No competition submission or strength claim.",
   "constraints": [
     "Keep original master byte-identical to upstream pinned commit",
     "No simplification of KataGo algorithms",
@@ -55,18 +55,16 @@
     "resolution": "Checkpoint 42 run 51925460715 passed both CodeQL analyses and all executed behavioral jobs."
   },
   "review": {
-    "pr": 1,
-    "base": "review-baseline",
-    "status": "No confirmed Copilot report on issue 2 or PR 1. Same-owner controller and external static analysis alone cannot certify algorithm fidelity.",
+    "status": "No confirmed external review on this fork. Earlier review-only PR and issue refer to wanyuan1369/KataGofork.",
     "no_merge": true
   },
   "fidelity_audit": {
-    "controller": "27fd3badfe90f3f8547c5b0dbf6e188c4461839b",
+    "controller": "bf8ffeff775e676a7df8a8962e6e9e78f8e17fba",
     "ledger": "audit_control/FIDELITY_GAPS.json",
     "release": "BLOCKED",
-    "semantic_probes": "Checkpoint 43 run 51932222717 compared 564 parameter updates per optimizer and mixed-seat inference. Rejected ten corruptions and seven audit mutations. Checkpoint 44 local original NPZ comparison passed five cases and 170 rows. Require the matching GitHub run before recording cloud verification.",
-    "codeql": "Checkpoint 43 Python and C/C++ SARIF reviewed. 13 Python and 0 C++ findings under katatank. Remove unused numpy import from the touched training driver. Continue reporting findings separately from job conclusions.",
-    "actions": "Continuous checks on push, pull request and final ref comparison. Controller 27fd3ba passed staging run 51934882000. Optional read-only live_watch.py checks all three trees and current jobs outside CI.",
+    "semantic_probes": "Checkpoint 44 original NPZ ordering comparison passed. Local checkpoint 45 compared independent interpreters, 16 rows at forced exit, 12 committed, 24 after restart. CPU AdamW extended to 48. Check current repository run before recording a new verified head.",
+    "codeql": "Checkpoint 44 reported 13 Python findings under katatank and 0 C++ findings there. Findings include unused imports and assertion style. Do not infer full correctness from job status.",
+    "actions": "New repository controller staging passed run 51940246557. Candidate pushes include the upstream OpenCL build. Read-only scheduled source monitor every 30 minutes, subject to GitHub runner availability.",
     "retention": "Source identity and parsed function inventory do not establish runtime parity. Scope excludes external C++ headers and GPU dialects from definition parsing. Inspect parse_warnings in upstream-inventory.json."
   },
   "previous_failure": {
@@ -80,5 +78,17 @@
     "skipped": 2,
     "status": "success",
     "known_issue": "Earlier controller exported an outdated gap ledger. The new staging check binds every probe, inventory, verifier, runtime lock and ledger to its own tree."
+  },
+  "repository": "wanyuanya/KataGofork",
+  "checkpoint44": {
+    "repository": "wanyuan1369/KataGofork",
+    "run": 51935270567,
+    "status": "success",
+    "executed": 10,
+    "skipped": 2,
+    "retained_tests": 165,
+    "original_rows_matched": 170,
+    "changed_original_files": 0,
+    "original_paths": 1952
   }
 }

@@ -1,0 +1,32 @@
+name: KataTank live source monitor
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  watch:
+    if: github.repository == 'wanyuanya/KataGofork'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare current upstream, mirror, candidate and mandatory jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/wanyuanya/KataGofork/git/blobs/db2b8fab474c588b0b32c930305dbf883ec1bff9 --jq .content | base64 -d > "$RUNNER_TEMP/live_watch.py"
+          test "$(git hash-object "$RUNNER_TEMP/live_watch.py")" = db2b8fab474c588b0b32c930305dbf883ec1bff9
+          rc=0
+          python "$RUNNER_TEMP/live_watch.py" > snapshot.json || rc=$?
+          cat snapshot.json
+          jq -r '"### " + .status, "Candidate `" + .heads.candidate + "`", "Original paths " + (.original_paths|tostring), (.url // "")' snapshot.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$rc" -ne 0 ]]; then
+            if [[ "$(jq -r .status snapshot.json)" == PENDING ]]; then
+              echo '::notice::The candidate is still under review. No clearance yet.'
+            else
+              exit "$rc"
+            fi
+          fi
