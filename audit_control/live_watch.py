@@ -5,9 +5,9 @@ from functools import lru_cache
 from pathlib import Path
 
 BASE="7c2d949c89872bcb040e8ee1189cd3193ee4a3bb"
-REPO="repos/wanyuan1369/KataGofork"
+REPO="repos/wanyuanya/KataGofork"
 WORKFLOW=".github/workflows/katatank-audit.yml"
-REQUIRED={"audit","NN smoke (pipeline)","NN smoke (network)","NN smoke (optimizer)",
+REQUIRED={"official-build-reference","audit","NN smoke (pipeline)","NN smoke (network)","NN smoke (optimizer)",
           "CodeQL (c-cpp)","CodeQL (python)","independent / independent",
           "independent / semantic-probes","independent / optimizer-probes","Recheck live GitHub refs"}
 
@@ -45,7 +45,7 @@ def compare(heads):
                 original_changes=sorted(p for p in a if a[p]!=c.get(p)))
 
 def observe(heads):
-    result=dict(heads=heads,release="BLOCKED",**compare(heads))
+    result=dict(repository=REPO,heads=heads,release="BLOCKED",**compare(heads))
     def finish(status,**details):return dict(result,status=status,**details)
     if heads["official"]!=heads["mirror"] or result["mirror_changes"]:return finish("MIRROR_DRIFT")
     if heads["official"]!=BASE:return finish("BASELINE_CHANGED")

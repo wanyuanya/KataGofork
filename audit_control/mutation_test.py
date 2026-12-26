@@ -31,6 +31,8 @@ def main():
       ("missing file",{"katatank/bench_archive.py":None},"candidate path set differs"),
       ("unknown file",{"katatank/unregistered.py":b"pass\n"},"candidate path set differs"),
       ("false completion",{p:json.dumps(progress).encode()},"unapproved completion claim: selfplay_training"),
+      ("skip recovery regression",{wf:original.replace(b"python -m katatank.session_smoke",b"true")},"candidate workflow changed"),
+      ("remove scheduled watchdog",{".github/workflows/katatank-watch.yml":None},"candidate path set differs"),
       ("skip feedback regression",{wf:original.replace(b"python -m katatank.feedback_smoke",b"true")},"candidate workflow changed"),
       ("replace controller pin",{wf:original.replace(progress["controller_commit"].encode(),b"0"*40)},"inconsistent audit controller pin"),
     ]

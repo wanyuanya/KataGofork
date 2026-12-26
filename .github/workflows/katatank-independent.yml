@@ -60,7 +60,7 @@ jobs:
       - name: Fetch independent sources
         run: |
           git fetch --no-tags https://github.com/lightvector/KataGo.git +master:refs/remotes/official/master
-          git fetch --no-tags https://github.com/wanyuan1369/KataGofork.git +master:refs/remotes/pristine/master +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
+          git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +master:refs/remotes/pristine/master +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
       - name: Check both workflow definitions with checksum-pinned actionlint
         run: |
           set -euo pipefail
@@ -69,7 +69,7 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $tmp/actionlint.tar.gz" | sha256sum -c -
           tar -xzf "$tmp/actionlint.tar.gz" -C "$tmp" actionlint
           git show refs/remotes/control/audit-control:.github/workflows/katatank-independent.yml > "$tmp/controller.yml"
-          "$tmp/actionlint" -shellcheck= -pyflakes= .github/workflows/katatank-audit.yml "$tmp/controller.yml"
+          "$tmp/actionlint" -shellcheck= -pyflakes= .github/workflows/katatank-audit.yml .github/workflows/katatank-watch.yml "$tmp/controller.yml"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
@@ -97,12 +97,12 @@ jobs:
           LIVE_CONTROL=$(git rev-parse refs/remotes/control/audit-control)
           export LIVE_CONTROL
           script="$(mktemp)"
-          git cat-file blob 5f36d24d3d04197e6de9e1835aec6594cfc78d44 > "$script"
-          test "$(git hash-object "$script")" = "5f36d24d3d04197e6de9e1835aec6594cfc78d44"
+          git cat-file blob 1eceec6158d2d45b52aa398367c7e85496b6549f > "$script"
+          test "$(git hash-object "$script")" = "1eceec6158d2d45b52aa398367c7e85496b6549f"
           python "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee independent-audit.json
           mutation="$(mktemp)"
-          git cat-file blob 362545e4a4a00af0a774707c5e4bb943539e217f > "$mutation"
-          test "$(git hash-object "$mutation")" = "362545e4a4a00af0a774707c5e4bb943539e217f"
+          git cat-file blob c0e6268e88cb9b09a89b9e79d47040d290e02b58 > "$mutation"
+          test "$(git hash-object "$mutation")" = "c0e6268e88cb9b09a89b9e79d47040d290e02b58"
           python "$mutation" "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee mutation-audit.json
           git cat-file blob 7ae2a09c0fce864b4d52a83460cd5b9af7b97b9f > "$RUNNER_TEMP/function_inventory.py"
           python "$RUNNER_TEMP/function_inventory.py" refs/remotes/official/master refs/remotes/pristine/master "$target" upstream-inventory.json | tee inventory-summary.json
@@ -131,9 +131,9 @@ jobs:
       - run: python -m pip install numpy==2.2.6
       - name: Obtain immutable independent probe and gap ledger
         run: |
-          git fetch --no-tags https://github.com/wanyuan1369/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
+          git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
           git cat-file blob d89b4cdd98662152b663406af0d62ae41dc8e803 > "$RUNNER_TEMP/semantic_probes.py"
-          git cat-file blob eb67fd544a017bb202da70153de423a8b871276e > fidelity-gaps.json
+          git cat-file blob bddf7f1e5d7fbb9e6438076ebd173cb53bc8dc1b > fidelity-gaps.json
       - name: Reproduce eight undetected counterexamples on checkpoint 20
         run: |
           set -euo pipefail
@@ -208,7 +208,8 @@ jobs:
           BRANCH: ${{ github.ref }}
         run: |
           set -euo pipefail
-          git fetch --no-tags https://github.com/wanyuan1369/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
+          git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
+          git cat-file blob fdae4628b9b7a10a3254343fb820f6b4c7d0b682 > "$RUNNER_TEMP/session_probes.py"
           git cat-file blob 32aba473affa82d9808cad064eb72ee10e63b192 > "$RUNNER_TEMP/optimizer_probes.py"
           git cat-file blob 7de4e784c0beedc0b500d44446521a5365e3de3a > "$RUNNER_TEMP/checkpoint_probes.py"
           git cat-file blob f22def534522cc8bda2978ddc2d65ed069db53a9 > "$RUNNER_TEMP/search_data_probes.py"
@@ -241,6 +242,7 @@ jobs:
           cd "$RUNNER_TEMP/optimizer-candidate"
           git diff --exit-code 7c2d949c89872bcb040e8ee1189cd3193ee4a3bb "$target" -- python
           (cd python && env -u KATAGO_FUSED_SWIGLU_KERNEL KATAGO_MUON_BATCHED_NS=0 python -m pytest -p no:cacheprovider -q tests/test_{board_zobrist,startposrules,training_data_generator,perf_config,muon_state_loading,floored_weight_decay}.py) | tee "$GITHUB_WORKSPACE/retained-tests.txt"
+          python "$RUNNER_TEMP/session_probes.py" | tee "$GITHUB_WORKSPACE/session-probes.json"
           python "$RUNNER_TEMP/shuffle_probes.py" | tee "$GITHUB_WORKSPACE/shuffle-probes.json"
           python "$RUNNER_TEMP/optimizer_probes.py" | tee "$GITHUB_WORKSPACE/optimizer-probes.json"
           python "$RUNNER_TEMP/checkpoint_probes.py" | tee "$GITHUB_WORKSPACE/checkpoint-probes.json"
@@ -285,3 +287,4 @@ jobs:
             feedback-probes.json
             retained-tests.txt
             shuffle-probes.json
+            session-probes.json

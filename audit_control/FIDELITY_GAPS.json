@@ -1,6 +1,6 @@
 {
   "baseline": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
-  "reviewed_candidate": "1bf1186cb65ee02d0a595dc5c84d0649877b50e3",
+  "reviewed_candidate": "c25a35f81f6c2991c5018f7f5f8e523bb6e50bda",
   "release_status": "BLOCKED",
   "scope": "Independent-controller review of actual source at the checkpoint; human/AI-authored inventory, not automated proof. Update with concrete integration evidence, never simply because tests are green.",
   "gaps": [
@@ -37,7 +37,7 @@
       "Training production pipeline",
       "python/train.py; python/shuffle.py; python/selfplay/synchronous_loop.sh",
       "katatank/trainer_step.py; training_window.py; synchronous_training.py; checkpoint.py; gatekeeper.py",
-      "OPEN. Single-device AdamW, Muon, SGD, Lookahead, SWA, grouped leaves and paired continuation exercised. Original two-phase and wave dispatch under comparison. Full resume of in-flight queues, asynchronous training, multiplayer gate and sustained throughput remain open."
+      "OPEN. Local single-device recovery at synchronized boundaries under audit. Full upstream train-bucket scheduling, directory rotation, asynchronous training, multiplayer gate and sustained throughput unresolved."
     ],
     [
       "G06",
@@ -58,7 +58,7 @@
       "Independent governance",
       "GitHub PR #1; Issue #2",
       "audit-control",
-      "OPEN: same owner, branch protection absent; CodeQL is static scanner, no confirmed Agent audit."
+      "Controller and candidate share an owner. Static analysis, GitHub runners and original tests provide evidence with limited scope. No confirmed external review or enforced branch protection."
     ]
   ],
   "checkpoint21": {
@@ -242,5 +242,11 @@
     "run": 51932222717,
     "result": "9 succeeded, 2 conditional skips. 564 parameter steps per optimizer matched, ten corruptions and seven audit mutations detected. SARIF included 13 Python and 0 C++ findings in katatank. The uploaded gap ledger was stale despite successful checks."
   },
-  "proposed_checkpoint44": "Original CLI dispatch on verified row IDs compared against serial reference NPZ I/O with metadata, Q and legacy padding. Track definitions per unchanged source file, flag parse warnings, run six original test files, check controller blob ownership, re-read remote heads at completion. Read-only observer treats missing checks as unverified. All release gaps remain open."
+  "proposed_checkpoint44": "Original CLI dispatch on verified row IDs compared against serial reference NPZ I/O with metadata, Q and legacy padding. Track definitions per unchanged source file, flag parse warnings, run six original test files, check controller blob ownership, re-read remote heads at completion. Read-only observer treats missing checks as unverified. All release gaps remain open.",
+  "checkpoint44": {
+    "repository": "wanyuan1369/KataGofork",
+    "run": 51935270567,
+    "result": "10 successful jobs and 2 skips. Original 165 tests, 170 shuffle row comparisons, 1952 preserved paths. SARIF under katatank has 13 Python findings and no C++ findings. 13 C++ parser warnings at file level. Original Eigen build and runtests plus runoutputtests executed locally."
+  },
+  "proposed_checkpoint45": "Move to wanyuanya/KataGofork. Preserve original master and both original Actions files. Check original OpenCL build on pushes, add a scheduled lightweight observer, compare independent process interruption against a continuous run, require frozen recovery and extension checks."
 }
