@@ -51,6 +51,17 @@ def main():
       ("skip rotation regression",{wf:original.replace(b"python -m katatank.rotation_smoke",b"true")},"candidate workflow changed"),
       ("replace async checks",{"katatank/test_async_search.py":b"pass"},"frozen regression test"),
     ])
+    false50=json.loads(run(["git","show",f"{port}:{p}"]))
+    false50["checkpoint50"]["promotion"]="passed"
+    false50["checkpoint50"]["receipt"]["run"]=0
+    missing=json.loads(run(["git","show",f"{port}:{refs}"]))
+    del missing["interfaces"]["cpp/configs/training/selfplay1.cfg"]
+    cases.extend([
+      ("disable scout checks",{"katatank/test_selfplay_policy.py":b"pass"},"frozen regression test"),
+      ("promote scout without evidence",{p:json.dumps(false50).encode()},"unapproved scout promotion"),
+      ("invent previous candidate receipt",{p:json.dumps(false50).encode()},"missing verified 47 receipt"),
+      ("omit upstream selfplay config",{refs:json.dumps(missing).encode()},"broken source references"),
+    ])
     reports=[]
     for name,edits,expected in cases:
         bad=mutate(port,edits)

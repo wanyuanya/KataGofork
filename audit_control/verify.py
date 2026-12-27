@@ -53,6 +53,11 @@ ALLOWED.update(["katatank/public_search.py","katatank/test_public_search.py","ka
 FROZEN["katatank/test_public_search.py"]="f7b482c4aac591debfbe53519cad166a5dfdc057"
 REQUIRED_STAGES=("official_source","native_referee","cpp_state_bridge","search_integration","nn_integration","selfplay_training","export","strength_benchmark")
 
+# Revision 50. Preserve all earlier tests and require both the new checks and source anchors.
+ALLOWED.update(["katatank/selfplay_policy.py","katatank/test_selfplay_policy.py","katatank/INTEGRATION_50.md"])
+FROZEN["katatank/test_selfplay_policy.py"]="e5d847d253b9658c55dcf2c6c461063cf6286787"
+PREVIOUS_PORT="971fb8125458696299cf6f436df886860ec35389"
+
 def git(*args):
     return subprocess.check_output(["git",*args])
 
@@ -128,9 +133,17 @@ def verify(official,fork,port):
         errors.append("missing verified 46 receipt")
     if progress.get("checkpoint47",{}).get("promotion")!="BLOCKED" or progress.get("checkpoint46",{}).get("promotion")!="BLOCKED":
         errors.append("unapproved promotion")
+    if subprocess.run(["git","merge-base","--is-ancestor",PREVIOUS_PORT,port]).returncode!=0:
+        errors.append("missing audited 47 ancestor")
+    audit50=progress.get("checkpoint50",{})
+    if audit50.get("receipt")!={"run":52040311024,"sha":PREVIOUS_PORT,"status":"success","executed":11,"skipped":1,"watch":52068929053}:
+        errors.append("missing verified 47 receipt")
+    if audit50.get("promotion")!="BLOCKED" or audit50.get("profile")!="selfplay1-scout-v1":
+        errors.append("unapproved scout promotion or profile")
     anchors=json.loads(git("show",port+":katatank/upstream_interfaces.json"))
     pins=anchors.get("interfaces",{})
     required={"cpp/search/searchresults.cpp","cpp/program/play.cpp","cpp/search/search.cpp","python/train.py","python/katago/train/data_processing_pytorch.py","python/katago/train/model_pytorch.py"}
+    required.update(["cpp/configs/training/selfplay1.cfg","cpp/core/bsearch.h","cpp/core/global.cpp","cpp/core/global.h","cpp/core/hash.h","cpp/core/md5.cpp","cpp/core/md5.h","cpp/core/os.h","cpp/core/rand.cpp","cpp/core/rand.h","cpp/core/rand_helpers.h","cpp/core/sha2.cpp","cpp/core/sha2.h","cpp/core/test.h","cpp/core/timer.h","cpp/search/searchhelpers.cpp","cpp/search/searchparams.cpp"])
     if anchors.get("baseline")!=BASE or not required<=pins.keys() or any(
             not item.get("evidence") or item.get("oid")!=baseline.get(path,{}).get("oid") for path,item in pins.items()):
         errors.append("broken source references")

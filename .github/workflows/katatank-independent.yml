@@ -97,12 +97,12 @@ jobs:
           LIVE_CONTROL=$(git rev-parse refs/remotes/control/audit-control)
           export LIVE_CONTROL
           script="$(mktemp)"
-          git cat-file blob 3fc732e0ed9fde1eceb1c8e334d5e0299a23fb76 > "$script"
-          test "$(git hash-object "$script")" = "3fc732e0ed9fde1eceb1c8e334d5e0299a23fb76"
+          git cat-file blob 2522b6c7152068123a696500b07392fa528ced52 > "$script"
+          test "$(git hash-object "$script")" = "2522b6c7152068123a696500b07392fa528ced52"
           python "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee independent-audit.json
           mutation="$(mktemp)"
-          git cat-file blob ab2101e3b2c730d649e05f34a285295d89109150 > "$mutation"
-          test "$(git hash-object "$mutation")" = "ab2101e3b2c730d649e05f34a285295d89109150"
+          git cat-file blob 2a29d48606b75c3254b8e3ba0ea3214e9f9cfa40 > "$mutation"
+          test "$(git hash-object "$mutation")" = "2a29d48606b75c3254b8e3ba0ea3214e9f9cfa40"
           python "$mutation" "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee mutation-audit.json
           git cat-file blob 7ae2a09c0fce864b4d52a83460cd5b9af7b97b9f > "$RUNNER_TEMP/function_inventory.py"
           python "$RUNNER_TEMP/function_inventory.py" refs/remotes/official/master refs/remotes/pristine/master "$target" upstream-inventory.json | tee inventory-summary.json
@@ -133,7 +133,7 @@ jobs:
         run: |
           git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
           git cat-file blob d89b4cdd98662152b663406af0d62ae41dc8e803 > "$RUNNER_TEMP/semantic_probes.py"
-          git cat-file blob 052a0c91d6909718823eb4cc3b357041bcf30598 > fidelity-gaps.json
+          git cat-file blob 75993f49f92ccd90100b5bdd95efbb4776286cba > fidelity-gaps.json
       - name: Reproduce eight undetected counterexamples on checkpoint 20
         run: |
           set -euo pipefail
