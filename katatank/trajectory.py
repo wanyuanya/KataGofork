@@ -27,7 +27,7 @@ def model_fingerprint(model):
     h=hashlib.sha256(FEATURE_SCHEMA.encode()+b'\0')
     items=sorted(model.state_dict().items())
     packed=None
-    if items and items[0][1].is_cuda and all(t.device==items[0][1].device for _,t in items):
+    if items and getattr(items[0][1],"is_cuda",False) and all(getattr(t,"device",None)==items[0][1].device for _,t in items):
         # One device synchronization. Preserve byte order, dtypes, scalar
         # shapes and every buffer in the original per-tensor fingerprint.
         import torch

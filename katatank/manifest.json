@@ -231,7 +231,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "2a52b8c563de111470616fcc23c823f10a0613c8"
+      "oid": "ce01879faf17d6e5d2b49fdfff18ea53f4a5cb0b"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -631,7 +631,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "ab4738f4652506eda03e2fdccb86b269959d562b"
+      "oid": "08b38aeb8142574e88fd39801756b193cf9bd4a9"
     }
   },
   "katatank/trajectory_smoke.py": {

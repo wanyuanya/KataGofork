@@ -50,9 +50,11 @@
     "No automatic official arena submission"
   ],
   "latest_failure": {
-    "run": 51921657094,
-    "issue": "Checkpoint 41 omitted optimistic constructor parameter, four training jobs failed.",
-    "resolution": "Checkpoint 42 run 51925460715 passed both CodeQL analyses and all executed behavioral jobs."
+    "run": 52039935433,
+    "job": 160906047299,
+    "sha": "438eed06fc409c475324b523c2d1fc347ac601f4",
+    "issue": "Packed CUDA fingerprint assumed a device attribute on the independent CPU tensor stand-in.",
+    "resolution": "Reproduced the exception. Use the original per-tensor path without a CUDA capability. All eight unmodified counterexamples rejected locally. Mixed dtype, strided, scalar and empty tensors matched the original CPU and CUDA digest, with a weight mutation detected. Check the new push independently."
   },
   "review": {
     "status": "No confirmed external review on this fork. Earlier review-only PR and issue refer to wanyuan1369/KataGofork.",
@@ -130,6 +132,7 @@
       "Public cooldown and bounce counts are estimates. Continuous play controls are still discretized.",
       "Initial CPU V17 search missed the local timing limit. GPU plus same-model policy fallback still had occasional overruns. Keep timeout losses.",
       "Local development evaluation has not established an improvement. No holdout or server result."
-    ]
+    ],
+    "trial": "First real local runs remain development-only. Low-data policy lost all four paired development games. A timed GPU search still had a timeout. No release clearance or official games."
   }
 }
