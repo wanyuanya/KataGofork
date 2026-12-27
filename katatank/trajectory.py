@@ -25,8 +25,22 @@ def archive_arena(path,mode,map_index):
 
 def model_fingerprint(model):
     h=hashlib.sha256(FEATURE_SCHEMA.encode()+b'\0')
-    for name,t in sorted(model.state_dict().items()):
-        a=t.detach().cpu().contiguous().numpy()
+    items=sorted(model.state_dict().items())
+    packed=None
+    if items and items[0][1].is_cuda and all(t.device==items[0][1].device for _,t in items):
+        # One device synchronization. Preserve byte order, dtypes, scalar
+        # shapes and every buffer in the original per-tensor fingerprint.
+        import torch
+        packed=torch.cat([t.detach().contiguous().reshape(-1).view(torch.uint8) for _,t in items]).cpu().numpy()
+        offset=0
+    for name,t in items:
+        if packed is None:
+            a=t.detach().cpu().contiguous().numpy()
+        else:
+            size=t.numel()*t.element_size()
+            dtype=torch.empty((),dtype=t.dtype,device="cpu").numpy().dtype
+            a=packed[offset:offset+size].view(dtype).reshape(tuple(t.shape))
+            offset+=size
         h.update(name.encode()+b"\0"+str(a.dtype).encode()+b"\0"+str(a.shape).encode()+b"\0"+a.tobytes())
     return h.hexdigest()
 

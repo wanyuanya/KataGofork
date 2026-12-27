@@ -3,6 +3,7 @@ The exact referee state is kept separately for physics/search; rasterization
 is lossy. This is NOT the Go feature schema or an official action restriction.
 """
 import math
+from functools import lru_cache
 import numpy as np
 from katatank.contract import BATTLE_ACTIONS,TANK_TYPES,legal_actions
 
@@ -27,6 +28,18 @@ def zone_scale(s):
     if t<=s.holdE:return s.holdScale
     if t<s.stormEnd:return s.holdScale+(s.finalScale-s.holdScale)*(t-s.holdE)/(s.stormEnd-s.holdE)
     return s.finalScale
+
+@lru_cache(maxsize=32)
+def wall_grid(cell,walls):
+    """Geometry only. Keys contain every endpoint, never a mutable map id."""
+    x,y=np.meshgrid((np.arange(POS_LEN)+.5)*cell,(np.arange(POS_LEN)+.5)*cell)
+    grid=np.zeros_like(x,dtype=bool)
+    for ax,ay,bx,by in walls:
+        dx=bx-ax;dy=by-ay
+        t=np.clip(((x-ax)*dx+(y-ay)*dy)/max(dx*dx+dy*dy,1e-12),0,1)
+        grid|=(x-ax-t*dx)**2+(y-ay-t*dy)**2<=cell*cell/2
+    grid.flags.writeable=False
+    return grid
 
 def encode_public(obs,configuration):
     """Only documented public state. No native state, inference of hidden
@@ -71,10 +84,8 @@ def encode_public(obs,configuration):
     scale=float(zone["scale"])
     if not math.isfinite(scale) or not 0<=scale<=1:raise ValueError("zone scale")
     sp[0]=mask;sp[2]=inside(scale)&mask
-    for w in mp["walls"]:
-        ax,ay=float(w["x1"]),float(w["y1"]);dx=float(w["x2"])-ax;dy=float(w["y2"])-ay
-        t=np.clip(((x-ax)*dx+(y-ay)*dy)/max(dx*dx+dy*dy,1e-12),0,1)
-        sp[1]=np.maximum(sp[1],((x-ax-t*dx)**2+(y-ay-t*dy)**2<=cell*cell/2)&mask)
+    walls=tuple((float(w["x1"]),float(w["y1"]),float(w["x2"]),float(w["y2"])) for w in mp["walls"])
+    sp[1]=wall_grid(cell,walls)&mask
     def valid_cell(px,py):
         iy=min(POS_LEN-1,max(0,int(py/cell)));ix=min(POS_LEN-1,max(0,int(px/cell)))
         if mask[iy,ix]:return iy,ix
@@ -116,8 +127,9 @@ def encode_public(obs,configuration):
 
 def encode(arena,seat):
     if not 0<=seat<arena.n:raise ValueError("seat")
-    obs,conf=arena.observation(seat)
-    sp,g,l,cell,prep=encode_public(obs,conf)
+    # Internal read only. The vendor constructs fresh player/projectile records.
+    # Its map is shared, but no Python object escapes via the numerical result.
+    sp,g,l,cell,prep=encode_public(*arena.match._build_obs_conf(seat))
     # Shortened private regression fixtures end before the public 120s limit;
     # terminal nodes bypass network evaluation. Mask them for legacy tests.
     if arena.terminal:l[:]=False

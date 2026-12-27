@@ -8,7 +8,7 @@
     },
     "cpp/search/search.cpp": {
       "oid": "739bbe61fb2556fb71a5c77335f1c1cd664dc817",
-      "evidence": "Exact 1570–1607 catch-up; original 1330–1409 and 1510–1565 anchor bounded game-specific recursive harness (not original full body) Original virtualLosses acquire/release lifecycle inspected (1457–1565); wave scheduler adapts reservations to simultaneous marginal arms, not original asynchronous traversal or atomic child lifecycle. 1271-1607 virtual losses and compiled maybeCatchUpEdgeVisits. Async graph uses a single writer, not original concurrent search.",
+      "evidence": "Exact 1570–1607 catch-up; original 1330–1409 and 1510–1565 anchor bounded game-specific recursive harness (not original full body) Original virtualLosses acquire/release lifecycle inspected (1457–1565); wave scheduler adapts reservations to simultaneous marginal arms, not original asynchronous traversal or atomic child lifecycle. 1271-1607 virtual losses and compiled maybeCatchUpEdgeVisits. Async graph uses a single writer, not original concurrent search. Public inputs in public_search.py enter the same bounded WaveSearch path with reconstructed roots, never an exact private root.",
       "status": "unchanged; pending"
     },
     "cpp/search/searchpuct.cpp": {
@@ -128,7 +128,7 @@
     },
     "python/katago/train/model_pytorch.py": {
       "oid": "fb2a85c2d0595f74bac5ee538096441b52a34f4e",
-      "evidence": "Original Model and heads instantiated; only game-specific projection dimensions replaced in adapter Two original V17 transformer configs enabled, original attention/FFN/nested blocks untouched; original-model differential pending. CPU test jobs use documented KATAGO_FUSED_SWIGLU_KERNEL=0, original non-fused path; checkpoint 28 failed missing Triton. ValueHead forward uses final global score-parity input; reserved neutral tank slot, corrected synthetic differential mapping. Previous parity failed, retest pending. Optional original V17 predict_q_values flag enables 8 outputs for explicit tank -ktq names; no upstream code edit. Public NumPy policy checked against direct 2932-2959 logits, b7c96 V17 configuration only.",
+      "evidence": "Original Model and heads instantiated; only game-specific projection dimensions replaced in adapter Two original V17 transformer configs enabled, original attention/FFN/nested blocks untouched; original-model differential pending. CPU test jobs use documented KATAGO_FUSED_SWIGLU_KERNEL=0, original non-fused path; checkpoint 28 failed missing Triton. ValueHead forward uses final global score-parity input; reserved neutral tank slot, corrected synthetic differential mapping. Previous parity failed, retest pending. Optional original V17 predict_q_values flag enables 8 outputs for explicit tank -ktq names; no upstream code edit. Public NumPy policy checked against direct 2932-2959 logits, b7c96 V17 configuration only. Public search V17 uses general attention at 2654-2667 because the optimization at 1434-1438 requires a rectangular board. Six-seat masks violate the geometry condition.",
       "status": "original unchanged"
     },
     "python/katago/train/modelconfigs.py": {

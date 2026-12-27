@@ -41,12 +41,12 @@
   },
   ".github/workflows/katatank-audit.yml": {
     "status": "A",
-    "reason": "Include the rotation, target and budget regression and recheck the current remote after the audit.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Pin audit-control 47 with public round-trip probes and frozen monitor evidence.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "554f989bdfcdd9dd8b70ea513eb28ada38e404c5"
+      "oid": "d400942b6b883e3d5705b79f9312dafde5d5f66f"
     }
   },
   "katatank/manifest.json": {
@@ -176,12 +176,12 @@
   },
   "katatank/upstream_interfaces.json": {
     "status": "A",
-    "reason": "Record original Git objects and specific reviewed source ranges.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Pin the original general attention and search locations.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "9dedce927dbf6cbf608da1ec3731cbfe22d21718"
+      "oid": "2233c10b0e2f533dfe72db335e585fc94280adf5"
     }
   },
   "katatank/preflight.sh": {
@@ -226,12 +226,12 @@
   },
   "katatank/PROGRESS.json": {
     "status": "A",
-    "reason": "Pin the actual successful parent and explicit open gaps to prevent false completion.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Record verified 46 evidence and the unresolved local timing and strength limitations.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "b79fb215a38a56575922d924e4efba408a14ca52"
+      "oid": "2a52b8c563de111470616fcc23c823f10a0613c8"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -586,22 +586,22 @@
   },
   "katatank/nn_features.py": {
     "status": "A",
-    "reason": "Use documented public observations for all neural features; bind model and checkpoint to feature schema, independently verify geometry and hidden-state noninterference",
-    "reference": "supplied referee.py L229–294; public PYTHON-ARENA.md; original model projection boundary unchanged; controller 578d375f100f77e5a64632870da3a603c7781f73",
+    "reason": "Cache static wall geometry, preserve the public tensors and avoid copying maps in trusted reads.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "eb42881d1d5743b7e463d1609331dcf767ab04ee"
+      "oid": "52c2df1f4837d78bbc38c036dc64b6143a2a258a"
     }
   },
   "katatank/nn_model.py": {
     "status": "A",
-    "reason": "Original V17 optional winloss Q head, actual native marginal targets, verified shuffle and checkpoint; no fabricated score label",
-    "reference": "cpp/program/play.cpp 966–995; trainingwrite.cpp 386–411; metrics_pytorch.py 90–118,887–931; model_pytorch.py 2844–2866; controller 78e6cbafa9f16a64dc73061f12f04f77cbaa266b",
+    "reason": "Use upstream general masked attention for non-rectangular tank maps.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "26323a5f023d1d535333f69723c0d158f0ad8d17"
+      "oid": "f2139b3d0291addd0224389bcca56d56773a2c8a"
     }
   },
   "katatank/nn_smoke.py": {
@@ -626,12 +626,12 @@
   },
   "katatank/trajectory.py": {
     "status": "A",
-    "reason": "Use documented public observations for all neural features; bind model and checkpoint to feature schema, independently verify geometry and hidden-state noninterference",
-    "reference": "supplied referee.py L229–294; public PYTHON-ARENA.md; original model projection boundary unchanged; controller 578d375f100f77e5a64632870da3a603c7781f73",
+    "reason": "Verify the complete fingerprint using a single CUDA transfer.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "7b8bd2e6566e0245832958ad2c5831b13db58949"
+      "oid": "ab4738f4652506eda03e2fdccb86b269959d562b"
     }
   },
   "katatank/trajectory_smoke.py": {
@@ -1316,12 +1316,12 @@
   },
   "katatank/policy_export.py": {
     "status": "A",
-    "reason": "Export a frozen b7c96 V17 model as a single NumPy public policy with inline weights.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Package the same bounded geometry cache for standalone inference.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "dbeab77d65c117c365e908452b074339977c326d"
+      "oid": "d9024d2a4e369fdcef5e268ed86d0cdaa7b77e32"
     }
   },
   "katatank/rotation_smoke.py": {
@@ -1352,6 +1352,36 @@
       "mode": "100644",
       "type": "blob",
       "oid": "c5560a0f484c1440c9055de3b62122d8575c24f4"
+    }
+  },
+  "katatank/public_search.py": {
+    "status": "A",
+    "reason": "Reconstruct a public root and run the existing native search with bounded same-model fallback.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "0c16384fd3ad85bd9d389d70837bb45ab2706634"
+    }
+  },
+  "katatank/test_public_search.py": {
+    "status": "A",
+    "reason": "Check native transitions and timers, stale actions, insufficient public data and public search.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "f7b482c4aac591debfbe53519cad166a5dfdc057"
+    }
+  },
+  "katatank/INTEGRATION_47.md": {
+    "status": "A",
+    "reason": "Document public search provenance, timing, mask restrictions and unknown state.",
+    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "52f823b3c0de196cb9b62851888910610fb8f869"
     }
   }
 }

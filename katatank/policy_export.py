@@ -2,7 +2,7 @@
 import argparse,base64,inspect,io,json,hashlib
 from pathlib import Path
 import numpy as np
-from katatank.nn_features import ACTIONS,ACTION_COUNT,TANK_TYPES,BATTLE_ACTIONS,GLOBAL,POS_LEN,SPATIAL,TANK_FIELDS,encode_public,legal_actions
+from katatank.nn_features import ACTIONS,ACTION_COUNT,TANK_TYPES,BATTLE_ACTIONS,GLOBAL,POS_LEN,SPATIAL,TANK_FIELDS,wall_grid,encode_public,legal_actions
 from katatank.trajectory import model_fingerprint
 from katatank.contract import PLAYER_COUNTS
 from katatank.nn_model import Q_CONFIGS,TRANSFORMER_CONFIGS,tank_model_config,verify
@@ -73,11 +73,11 @@ def export_policy(model,dest):
     np.savez_compressed(buf,**state)
     constants=dict(PLAYER_COUNTS=PLAYER_COUNTS,TANK_TYPES=TANK_TYPES,BATTLE_ACTIONS=BATTLE_ACTIONS,ACTIONS=ACTIONS,ACTION_COUNT=ACTION_COUNT,
                    POS_LEN=POS_LEN,GLOBAL=GLOBAL,SPATIAL=SPATIAL,TANK_FIELDS=TANK_FIELDS)
-    src="# Local NumPy V17 policy only. Requires NumPy. No search or network access.\nimport base64,io,math\nimport numpy as np\n"
+    src="# Local NumPy V17 policy only. Requires NumPy. No search or network access.\nimport base64,io,math\nfrom functools import lru_cache\nimport numpy as np\n"
     src+="".join(k+"="+repr(v)+"\n" for k,v in constants.items())
     src+="FINGERPRINT="+repr(model_fingerprint(model))+"\n"
     src+="with np.load(io.BytesIO(base64.b85decode("+repr(base64.b85encode(buf.getvalue()))+")),allow_pickle=False) as weights:\n    W=dict(weights)\n"
-    src+="\n".join(inspect.getsource(fn) for fn in (legal_actions,encode_public,policy_logits,agent))
+    src+="\n".join(inspect.getsource(fn) for fn in (legal_actions,wall_grid,encode_public,policy_logits,agent))
     payload=src.encode()
     if len(payload)>10_000_000:raise ValueError("export larger than 10 MB")
     compile(src,"policy.py","exec")

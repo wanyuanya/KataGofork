@@ -1,7 +1,7 @@
 {
   "baseline": "74ba865fe380a9b5805749a2feae04c693c4bda5",
-  "last_verified_port": "dc48640d5e3043f713f006462c17dc204709eeb2",
-  "controller_commit": "a62f2c5796dc444dabe137b52dd139cf9288ecd6",
+  "last_verified_port": "7e39addc265476347b383f5c49d99dd221bcccf3",
+  "controller_commit": "566fc2ba8010a802fa34c21d40fe0a2747bf2072",
   "stages": {
     "official_source": {
       "status": "passed",
@@ -41,7 +41,7 @@
     "issue": "C++ random state mismatch at tick 64",
     "resolution": "Same compiled referee dynamic library; unchanged regression tests passed on 51894492685"
   },
-  "next": "Read live heads, staging, push and artifacts before trusting any record. Continue native concurrency, bias, cache, partial observability, scheduling and held-out verification.",
+  "next": "Verify live refs, specific run and receipts. Measure public decision latency and fallback rate. Run reproducible training, then paired independent development tests. Retain timeout losses and require held-out evidence before a strength claim.",
   "constraints": [
     "Keep original master byte-identical to upstream pinned commit",
     "No simplification of KataGo algorithms",
@@ -59,12 +59,12 @@
     "no_merge": true
   },
   "fidelity_audit": {
-    "controller": "a62f2c5796dc444dabe137b52dd139cf9288ecd6",
+    "controller": "566fc2ba8010a802fa34c21d40fe0a2747bf2072",
     "ledger": "audit_control/FIDELITY_GAPS.json",
     "release": "BLOCKED",
-    "semantic_probes": "Prior run 51940462751 passed. New evidence must be verified against the candidate run. No human approval.",
-    "codeql": "Prior push 51940462751 returned 13 Python and 0 C++ findings under katatank. Check current artifacts.",
-    "actions": "Controller staged in 52033808352. Live source observer requires six current artifacts and every mandatory job. GitHub schedules may be delayed.",
+    "semantic_probes": "Run 52034289141 and live observer 52037141278 verified for checkpoint 46 only. Check the current SHA before use.",
+    "codeql": "Run 52034289141 reported 14 Python and 0 C++ findings in katatank. Recheck the new SARIF outputs.",
+    "actions": "Control staging 52039302818 passed. Live comparison requires six receipts matching the current push. No release or human approval.",
     "retention": "Source identity and parsed function inventory do not establish runtime parity. Scope excludes external C++ headers and GPU dialects from definition parsing. Inspect parse_warnings in upstream-inventory.json."
   },
   "previous_failure": {
@@ -104,12 +104,32 @@
     "controller_staging": 52033808352,
     "observed_baseline_drift": 52032372853,
     "promotion": "BLOCKED",
-    "scope": "Local evidence only until this exact candidate has its own independent run and receipts.",
+    "scope": "The original report was local. The exact pushed candidate subsequently passed 11 jobs, one conditional skip. Six zip digests independently verified.",
     "observed": "62 interface tests, 12 seat rotations, 96 compiled policy reductions, Hypothesis 240 budgets and 180 rotations, 720 corrupt cases rejected, 128 seeded validation rows, 36 public policy comparisons. No private opponent or server tests.",
     "corrections": [
       "Standalone policy initially omitted PLAYER_COUNTS. Injected it and verified separate module against direct logits.",
       "Generated root labels initially changed raw NPZ schema. They now stay separate until post-replay assembly.",
       "Local recovery guarded against edits while a test was in progress. Re-run on fixed source passed."
+    ],
+    "receipt": {
+      "run": 52034289141,
+      "sha": "7e39addc265476347b383f5c49d99dd221bcccf3",
+      "status": "success",
+      "executed": 11,
+      "skipped": 1,
+      "watch": 52037141278
+    }
+  },
+  "checkpoint47": {
+    "upstream": "74ba865fe380a9b5805749a2feae04c693c4bda5",
+    "controller_staging": 52039302818,
+    "promotion": "BLOCKED",
+    "scope": "Public JSON to bounded WaveSearch. Model deployment, hidden-state parity and strength unverified. No private data in CI.",
+    "local": "Original graph and marginal backups. 72 independent root round trips on synthetic maps. Strict FP32 CPU and GPU spot checks across four public inputs. No tolerance relaxation.",
+    "limitations": [
+      "Public cooldown and bounce counts are estimates. Continuous play controls are still discretized.",
+      "Initial CPU V17 search missed the local timing limit. GPU plus same-model policy fallback still had occasional overruns. Keep timeout losses.",
+      "Local development evaluation has not established an improvement. No holdout or server result."
     ]
   }
 }

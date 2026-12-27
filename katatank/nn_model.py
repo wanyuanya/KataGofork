@@ -44,6 +44,10 @@ def build_model(config_name):
     if not (conv or transformer) or cfg.get("has_intermediate_head") or cfg.get("metadata_encoder"):
         raise ValueError("unverified model configuration for this boundary")
     m=model_pytorch.Model(cfg,POS_LEN)
+    # model_pytorch.py:1434-1438. Its optimized flex kernels assume a
+    # top-left rectangle. Six-player outlines violate this precondition.
+    # Keep the upstream general masked attention for every tank map.
+    if transformer:m.use_flex_attention=False
     orig=m.conv_spatial
     m.conv_spatial=torch.nn.Conv2d(SPATIAL,m.c_trunk,orig.kernel_size,padding="same",bias=False)
     m.linear_global=torch.nn.Linear(GLOBAL,m.c_trunk,bias=False)
