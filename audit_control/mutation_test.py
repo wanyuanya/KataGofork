@@ -62,6 +62,14 @@ def main():
       ("invent previous candidate receipt",{p:json.dumps(false50).encode()},"missing verified 47 receipt"),
       ("omit upstream selfplay config",{refs:json.dumps(missing).encode()},"broken source references"),
     ])
+    invalid=json.loads(run(["git","show",f"{port}:{p}"]))
+    invalid["checkpoint51"]["promotion"]="passed"
+    invalid["checkpoint51"]["receipt"]["sha"]="0"*40
+    cases.extend([
+      ("disable RSI guards",{"katatank/test_rsi.py":b"pass"},"frozen regression test"),
+      ("invented scout receipt",{p:json.dumps(invalid).encode()},"missing verified 50 receipt"),
+      ("promote a research result",{p:json.dumps(invalid).encode()},"unapproved training loop claim"),
+    ])
     reports=[]
     for name,edits,expected in cases:
         bad=mutate(port,edits)

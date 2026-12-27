@@ -58,6 +58,11 @@ ALLOWED.update(["katatank/selfplay_policy.py","katatank/test_selfplay_policy.py"
 FROZEN["katatank/test_selfplay_policy.py"]="e5d847d253b9658c55dcf2c6c461063cf6286787"
 PREVIOUS_PORT="971fb8125458696299cf6f436df886860ec35389"
 
+# Revision 51. Exercise the history-driven local training decisions on synthetic data.
+ALLOWED.update(["katatank/rsi.py","katatank/test_rsi.py","katatank/INTEGRATION_51.md"])
+FROZEN["katatank/test_rsi.py"]="47013e13c9624fa5bbf5a239ddae5d016e55476c"
+AUDITED_50="468e1fd17fde778ee9913dbbff43b98f1806dee9"
+
 def git(*args):
     return subprocess.check_output(["git",*args])
 
@@ -140,6 +145,13 @@ def verify(official,fork,port):
         errors.append("missing verified 47 receipt")
     if audit50.get("promotion")!="BLOCKED" or audit50.get("profile")!="selfplay1-scout-v1":
         errors.append("unapproved scout promotion or profile")
+    audit51=progress.get("checkpoint51",{})
+    if subprocess.run(["git","merge-base","--is-ancestor",AUDITED_50,port]).returncode!=0:
+        errors.append("missing audited 50 ancestor")
+    if audit51.get("receipt")!={"run":52077123345,"sha":"468e1fd17fde778ee9913dbbff43b98f1806dee9","status":"success","executed":11,"skipped":1}:
+        errors.append("missing verified 50 receipt")
+    if audit51.get("promotion")!="BLOCKED" or audit51.get("profile")!="scout-rsi-1":
+        errors.append("unapproved training loop claim")
     anchors=json.loads(git("show",port+":katatank/upstream_interfaces.json"))
     pins=anchors.get("interfaces",{})
     required={"cpp/search/searchresults.cpp","cpp/program/play.cpp","cpp/search/search.cpp","python/train.py","python/katago/train/data_processing_pytorch.py","python/katago/train/model_pytorch.py"}

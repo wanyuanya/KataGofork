@@ -275,5 +275,10 @@
     "run": 52040311024,
     "watch": 52068929053,
     "scope": "Lock the scout exploration, move-temperature, LCB and replay tests. Evidence covers a bounded marginal search. Full native descent, graph parallelism, score semantics, continuous action coverage, strength and server parity remain unverified. No release."
+  },
+  "checkpoint51": {
+    "previous": "468e1fd17fde778ee9913dbbff43b98f1806dee9",
+    "run": 52077123345,
+    "scope": "Freeze schedule consistency, stale-source, rejection, replay and confirmation tests. No access to private matches in CI. Prior source integrity does not establish strength. No release."
   }
 }
