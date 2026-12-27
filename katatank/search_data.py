@@ -10,11 +10,19 @@ from katatank.nn_features import encode,ACTIONS,ACTION_COUNT,SPATIAL,GLOBAL,POS_
 SCHEMA="katatank-search-visits-v1"
 SCALARS=set("schema source model_fingerprint seed playouts initial_state_sha256 end_tick terminal_state_sha256".split())
 ARRAYS=set("tick seat spatial global_input legal cell prep search_visits search_q_wl chosen joint_replay terminal_points root_values root_joint_offsets root_joint_actions root_joint_counts".split())
+SCOUT_SCHEMA="katatank-search-visits-v2"
+def fields(schema):
+    if schema==SCHEMA:return SCALARS,ARRAYS
+    if schema==SCOUT_SCHEMA:return SCALARS|{"profile"},ARRAYS|{"move_weights"}
+    raise ValueError("unknown search data schema")
+
 def digest(arena):
     raw,changes=arena.native_state_bytes()
     return hashlib.sha256(raw+bytes(changes)).hexdigest()
 def validate(data,initial,expected_fingerprint):
-    if set(data)!=SCALARS|ARRAYS or data["schema"]!=SCHEMA or data["source"]!="simultaneous_marginal_search":
+    scalars,arrays=fields(data.get("schema"))
+    scout=data["schema"]==SCOUT_SCHEMA
+    if set(data)!=scalars|arrays or data["source"]!="simultaneous_marginal_search":
         raise ValueError("search data schema")
     fp=data["model_fingerprint"]
     if not isinstance(fp,str) or len(fp)!=64 or any(c not in "0123456789abcdef" for c in fp) or fp!=expected_fingerprint:
@@ -25,7 +33,7 @@ def validate(data,initial,expected_fingerprint):
     if initial.tick!=0 or initial.terminal or digest(initial)!=data["initial_state_sha256"]:
         raise ValueError("initial state mismatch")
     a=initial.clone();n=a.n
-    for k in ARRAYS:
+    for k in arrays:
         if not isinstance(data[k],np.ndarray) or data[k].dtype.kind not in "biuf" or not np.isfinite(data[k]).all():
             raise ValueError("invalid array: "+k)
     m=len(data["seat"]);steps=len(data["joint_replay"]);j=len(data["root_joint_counts"])
@@ -34,6 +42,12 @@ def validate(data,initial,expected_fingerprint):
         "legal":(m,ACTION_COUNT),"cell":(m,),"prep":(m,),"search_visits":(m,ACTION_COUNT),"search_q_wl":(m,ACTION_COUNT),"chosen":(m,),
         "joint_replay":(steps,n),"terminal_points":(n,),"root_values":(steps,n,2),
         "root_joint_offsets":(steps+1,),"root_joint_actions":(j,n),"root_joint_counts":(j,)}
+    if scout:
+        from katatank.selfplay_policy import PROFILE,choose
+        if data["profile"]!=PROFILE or data["move_weights"].dtype!=np.float64:raise ValueError("self-play profile")
+        shapes["move_weights"]=(m,ACTION_COUNT)
+        if any(a.match._build_obs_conf(i)[0]["self"]["tankType"]!="scout" for i in range(n)):
+            raise ValueError("wrong starting tank")
     for k,shape in shapes.items():
         if data[k].shape!=shape:raise ValueError("shape: "+k)
     for k in ("tick","seat","cell","search_visits","chosen","joint_replay","root_joint_offsets","root_joint_actions","root_joint_counts"):
@@ -72,7 +86,13 @@ def validate(data,initial,expected_fingerprint):
             for k,v in zip(("spatial","global_input","legal","cell","prep"),legal[i]):
                 if not np.array_equal(data[k][row],v):raise ValueError("replayed feature mismatch: "+k)
             if not np.array_equal(data["search_visits"][row],marg[i]):raise ValueError("root marginal mismatch")
-            chosen=int(rng.choice(ACTION_COUNT,p=marg[i].astype(np.float64)/budget))
+            if scout:
+                weights=data["move_weights"][row]
+                if (weights[marg[i]==0]!=0).any() or (a.tick<60 and marg[i,0]!=budget):
+                    raise ValueError("self-play selection support")
+                chosen=choose(weights,seed,a.tick,i)[0]
+            else:
+                chosen=int(rng.choice(ACTION_COUNT,p=marg[i].astype(np.float64)/budget))
             if chosen!=joint[i] or chosen!=data["chosen"][row]:raise ValueError("sampled action mismatch")
             wl,nr=data["root_values"][step,i]
             if abs(wl)>1+1e-6 or abs(nr)>1e-7:raise ValueError("unsupported root value")
@@ -97,11 +117,13 @@ def save(path,data,initial,expected_fingerprint):
         os.unlink(tmp)
 def read(path,initial,expected_fingerprint):
     with np.load(path,allow_pickle=False) as z:
-        if set(z.files)!=SCALARS|ARRAYS or len(z.files)!=len(SCALARS|ARRAYS):raise ValueError("archive fields")
+        if "schema" not in z.files or z["schema"].shape!=():raise ValueError("missing schema")
+        scalars,arrays=fields(z["schema"].item())
+        if set(z.files)!=scalars|arrays or len(z.files)!=len(scalars|arrays):raise ValueError("archive fields")
         d={}
         for k in z.files:
             v=z[k]
-            if k in SCALARS:
+            if k in scalars:
                 if v.shape!=():raise ValueError("non-scalar metadata")
                 d[k]=v.item()
             else:d[k]=v

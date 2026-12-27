@@ -40,14 +40,18 @@ class GameSource:
     evaluator:object
     make_search:object
     root_policy:bool=False
+    selfplay:bool=False
 
 def verify_game(source,derived=None):
     source.evaluator.verify()
     data=read(source.path,source.initial,source.evaluator.fingerprint)
     # Stronger than a replay: rerun the exact experimental search from the
     # supplied trusted evaluator and factory. Both must match the producer.
+    from katatank.search_data import SCOUT_SCHEMA
+    if (data["schema"]==SCOUT_SCHEMA)!=source.selfplay or (source.selfplay and not source.root_policy):
+        raise ValueError("self-play or root policy mismatch")
     labels=[] if source.root_policy else None
-    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"],root_policy=labels)
+    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"],root_policy=labels,selfplay=source.selfplay)
     for k in data:
         if not np.array_equal(data[k],actual[k]):
             raise ValueError("deterministic search mismatch: "+k)

@@ -1,7 +1,7 @@
 {
   "baseline": "74ba865fe380a9b5805749a2feae04c693c4bda5",
   "last_verified_port": "7e39addc265476347b383f5c49d99dd221bcccf3",
-  "controller_commit": "566fc2ba8010a802fa34c21d40fe0a2747bf2072",
+  "controller_commit": "0777638ce0e8f6c2f32b106901f45e6fcfe06211",
   "stages": {
     "official_source": {
       "status": "passed",
@@ -61,7 +61,7 @@
     "no_merge": true
   },
   "fidelity_audit": {
-    "controller": "566fc2ba8010a802fa34c21d40fe0a2747bf2072",
+    "controller": "0777638ce0e8f6c2f32b106901f45e6fcfe06211",
     "ledger": "audit_control/FIDELITY_GAPS.json",
     "release": "BLOCKED",
     "semantic_probes": "Run 52034289141 and live observer 52037141278 verified for checkpoint 46 only. Check the current SHA before use.",
@@ -134,5 +134,26 @@
       "Local development evaluation has not established an improvement. No holdout or server result."
     ],
     "trial": "First real local runs remain development-only. Low-data policy lost all four paired development games. A timed GPU search still had a timeout. No release clearance or official games."
+  },
+  "checkpoint50": {
+    "profile": "selfplay1-scout-v1",
+    "promotion": "BLOCKED",
+    "receipt": {
+      "run": 52040311024,
+      "sha": "971fb8125458696299cf6f436df886860ec35389",
+      "status": "success",
+      "executed": 11,
+      "skipped": 1,
+      "watch": 52068929053
+    },
+    "scope": "Original root exploration, move temperature, separate LCB supervision and deterministic v2 replay. Local research, opt in with --scout-selfplay --root-policy.",
+    "local": "71 local unit tests passed. With a 0.999 prior, 32 visits and the same 36 synthetic seat observations, multi-action exploration changed from 0 to 26. This is not win-rate evidence.",
+    "blockers": [
+      "Bounded simultaneous search, discretized controls and incomplete training semantics remain.",
+      "No measured competitive advantage for this profile. No private archive or server evaluation in CI.",
+      "Await this commit's independent audit, optimizer checks and CodeQL findings. Earlier receipts apply only to their exact revisions."
+    ],
+    "controller_staging": 52076733002,
+    "trial": "Two local GPU cycles on frozen training source 2191e7d (same implementation, prior local workflow pin). Restored 6216, trained to 6504 then 7272. First export matched 48 public observations. Starting model and first update each lost all 58 matched league games without timeouts. Do not promote."
   }
 }

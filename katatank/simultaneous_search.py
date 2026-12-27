@@ -88,6 +88,8 @@ class SimultaneousSearch:
         self.fp=fpu.Params(.25,1,0,1,0,.2,.2,0,0,1,0,0,0)
         self.sp=sel.Params(3,1,0,0,0,0,0)
         self.cpuct=(1.,0.,500.)
+        self.selfplay_seed=None
+        self.scout_only=False
     def close(self):
         for node in self.nodes.values():
             for backup in node.backups.values():backup.close()
@@ -121,6 +123,15 @@ class SimultaneousSearch:
                 legal=encode(arena,i)[2]
                 if (p[i,~legal]!=0).any() or abs(p[i].sum()-1)>1e-6:raise ValueError("illegal prior")
                 p[i]/=p[i].sum()
+                if self.scout_only and arena.tick<60:
+                    # The archive starts with scout. Leave the original referee and
+                    # legal mask untouched, but condition the search on no type switch.
+                    if not legal[0] or arena.match._build_obs_conf(i)[0]["self"]["tankType"]!="scout":
+                        raise ValueError("scout initial state required")
+                    p[i].fill(0.);p[i,0]=1.
+                elif depth==0 and self.selfplay_seed is not None:
+                    from katatank.selfplay_policy import noisy_policy
+                    p[i]=noisy_policy(p[i],legal,self.selfplay_seed,arena.tick,i)
             elif p[i].any():raise ValueError("dead or terminal policy")
         initial=[recompute(self.back,self._params(depth),[],d,None,zero,zero)[0] for d in ds]
         node=Node(arena.clone(),depth,ds,p,initial,[dict(x) for x in initial],[{} for _ in ds])
@@ -192,18 +203,25 @@ class SimultaneousSearch:
         if isinstance(self.evaluator,NetworkEvaluator):self.evaluator.verify()
         return counts
 
-def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None,root_policy=None):
-    """Sample actual marginal visit counts, not network priors.
+def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None,root_policy=None,*,selfplay_seed=None,move_weights=None):
+    """Use marginal visits by default. The scout profile samples reduced move weights.
     Return a joint action only for local self-play, not a competition agent.
     """
     with make_search() as search:
         if expected_evaluator is not None and search.evaluator is not expected_evaluator:
             raise ValueError('search evaluator does not match collection model')
+        if selfplay_seed is not None:
+            from katatank.selfplay_policy import configure,choose
+            if move_weights is None:raise ValueError("missing self-play weight log")
+            configure(search,selfplay_seed)
         visits=search.run(arena,playouts)
-        if root_policy is not None:
-            from katatank.child_selection import root_targets
-            labels=root_targets(search)
-            root_policy.extend(labels[i] for i in range(arena.n) if arena.match.S.tanks[i].alive)
+        if root_policy is not None or selfplay_seed is not None:
+            if selfplay_seed is not None:
+                labels,weights=sel.root_targets(search,selfplay=True)
+                move_weights.extend(weights[i] for i in range(arena.n) if arena.match.S.tanks[i].alive)
+            else:labels=sel.root_targets(search)
+            if root_policy is not None:
+                root_policy.extend(labels[i] for i in range(arena.n) if arena.match.S.tanks[i].alive)
         if root_q is not None:
             q=np.zeros((arena.n,ACTION_COUNT),np.float32)
             for i,arms in enumerate(search.root.arms):
@@ -219,11 +237,12 @@ def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=N
     chosen=np.full(arena.n,-1,np.int16);joint=[{} for _ in range(arena.n)]
     for i,v in enumerate(visits):
         if v.sum():
-            chosen[i]=rng.choice(ACTION_COUNT,p=v.astype(np.float64)/v.sum())
+            if selfplay_seed is None:chosen[i]=rng.choice(ACTION_COUNT,p=v.astype(np.float64)/v.sum())
+            else:chosen[i]=choose(weights[i],selfplay_seed,arena.tick,i)[0]
             joint[i]=dict(ACTIONS[chosen[i]])
     return joint,visits,chosen
 
-def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=None):
+def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=None,selfplay=False):
     """Small local research collector, distinct from network-prior NPZ schema.
     Retains complete joint action replay and actual marginal search targets.
     No production batching, shuffling, checkpoint management or full loss.
@@ -232,12 +251,15 @@ def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=
     if arena.tick!=0 or arena.terminal:raise ValueError("initial live game required")
     evaluator.verify()
     if type(seed)!=int or not 0<=seed<2**63 or not 1<=playouts<=10000:raise ValueError('seed or budget')
+    if type(selfplay)!=bool:raise ValueError("invalid self-play profile")
     a=arena.clone();rng=np.random.default_rng(seed);records=[];replay=[];root_values=[];root_trace=[];root_q=[]
+    move_weights=[] if selfplay else None
     initial_raw,initial_changes=a.native_state_bytes()
     initial_hash=hashlib.sha256(initial_raw+bytes(initial_changes)).hexdigest()
     while not a.terminal:
         rows={i:encode(a,i) for i in range(a.n) if a.match.S.tanks[i].alive}
-        joint,visits,chosen=search_decision(a,make_search,playouts,rng,root_values,root_trace,evaluator,root_q,root_policy)
+        joint,visits,chosen=search_decision(a,make_search,playouts,rng,root_values,root_trace,evaluator,root_q,root_policy,
+            selfplay_seed=seed if selfplay else None,move_weights=move_weights)
         for i,row in rows.items():
             v=visits[i]
             if v.sum()!=playouts or (v[~row[2]]!=0).any() or v[chosen[i]]<=0:
@@ -251,13 +273,17 @@ def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=
     raw,changes=a.native_state_bytes()
     offsets=np.array([0]+list(np.cumsum([len(t) for t in root_trace])),np.int64)
     flattened=[item for t in root_trace for item in t]
-    return dict(seed=seed,playouts=playouts,initial_state_sha256=initial_hash,root_joint_offsets=offsets,
+    data=dict(seed=seed,playouts=playouts,initial_state_sha256=initial_hash,root_joint_offsets=offsets,
         root_joint_actions=np.array([x[0] for x in flattened],np.int16),root_joint_counts=np.array([x[1] for x in flattened],np.int32),
         schema="katatank-search-visits-v1",source="simultaneous_marginal_search",model_fingerprint=evaluator.fingerprint,
         tick=np.array(tick,np.int32),seat=np.array(seat,np.int16),spatial=spatial,global_input=g,legal=legal,cell=cell,prep=prep,
         search_visits=np.stack(counts),search_q_wl=np.stack(q),chosen=np.array(chosen,np.int16),joint_replay=np.stack(replay),
         terminal_points=np.array([points[i] for i in range(a.n)],np.float32),root_values=np.stack(root_values),end_tick=a.tick,
         terminal_state_sha256=hashlib.sha256(raw+bytes(changes)).hexdigest())
+    if selfplay:
+        from katatank.selfplay_policy import PROFILE
+        data.update(schema="katatank-search-visits-v2",profile=PROFILE,move_weights=np.stack(move_weights))
+    return data
 
 def policy_value_smoke_loss(model,data):
     """Original cross_entropy, with real visit targets and actual terminal placement.

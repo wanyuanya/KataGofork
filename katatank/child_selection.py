@@ -31,6 +31,9 @@ def build_selection(directory):
         return (ROOT/path).read_text().splitlines(keepends=True)
     result=upstream("cpp/search/searchresults.cpp","645e4e32102078e41ebde6698de0f2b54110070f")
     play=upstream("cpp/program/play.cpp","0cf3f02e5c6cdfec4a1d42574006e51169e41010")
+    helpers=upstream("cpp/search/searchhelpers.cpp","45c467c60df3667795e88111a7c7c3a6e50c3d0c")
+    lcb_radius="".join(helpers[573:617])
+    lcb_bonus="".join(result[197:243])
     inverse="".join(lines[57:80])
     reduce_weight="".join(lines[228:263])
     choose="".join(result[118:139])
@@ -69,6 +72,8 @@ struct SearchNode {
 struct SearchParams {
  double numVirtualLossesPerThread,winLossUtilityFactor,staticScoreUtilityFactor,dynamicScoreUtilityFactor;
  double futileVisitsThreshold,rootDesiredPerChildVisitsCoeff,wideRootNoise;
+ // selfplay1.cfg, validated on the opt-in path. Static fields leave the old ABI unchanged.
+ static constexpr double lcbStdevs=5.;
 };
 struct RandFixture {
  bool outcome; double gaussian;
@@ -85,7 +90,8 @@ struct Search {
  int getPos(Loc l) const {return l;}
  // A tank has no Go pass score bonus; Go-only hooks cannot be invoked here.
  double getEndingWhiteScoreBonus(const SearchNode&,Loc) const {return 0;}
- double getScoreUtilityDiff(double,double,double) const {throw std::logic_error("score bonus unavailable");}
+ void getSelfUtilityLCBAndRadius(const SearchNode&,const SearchNode*,int64_t,Loc,double&,double&) const;
+ double getScoreUtilityDiff(double,double,double bonus) const {if(bonus==0)return 0.;throw std::logic_error("score bonus unavailable");}
  void maybeApplyAntiMirrorPolicy(float&,Loc,const float*,Player,SearchThread*) const {throw std::logic_error("Go mirror unavailable");}
  void maybeApplyAntiMirrorForcedExplore(double&,double,Loc,const float*,double,double,Player,SearchThread*,const SearchNode&) const {throw std::logic_error("Go mirror unavailable");}
  double getExploreSelectionValue(double,double,double,double,Player) const;
@@ -94,7 +100,7 @@ struct Search {
  double getExploreSelectionValueOfChild(const SearchNode&,const float*,const SearchNode*,Loc,double,double,int64_t,double,double,double,bool,bool,double,bool,SearchThread*) const;
  double getNewExploreSelectionValue(const SearchNode&,double,float,double,double,double,bool,SearchThread*) const;
 };
-'''+score+selection+inverse+reduce_weight+r'''
+'''+score+selection+inverse+reduce_weight+lcb_radius+r'''
 }
 struct Input {
  int64_t visits,edgeVisits;
@@ -120,16 +126,18 @@ extern "C" int kt_child_score(const KTSelect::SearchParams* p,const Input* a,dou
   return 0;
  } catch(...) {return -1;}
 }
-// Gather only explored, legal tank arms in insertion order. Human policy,
-// Go pass, and LCB are disabled for this constructor-default profile.
-extern "C" int kt_final_policy(const KTSelect::SearchParams* p,const Input* a,int numChildren,int16_t* out) {
+// Self-play takes a move without LCB, then builds the integer label with LCB.
+// play.cpp:1367-1420. Never share the post-LCB weights with move selection.
+extern "C" int kt_policy_pair(const KTSelect::SearchParams* p,const Input* a,int numChildren,int16_t* out,
+                              const double* moments,double* moves) {
  if(!p||!a||!out||numChildren<1||numChildren>362)return -1;
  try {
   using KTSelect::Loc;
   using KTSelect::SearchNode;
   auto testAssert=[](bool ok){if(!ok)throw std::runtime_error("invalid final policy");};
   struct SearchChildPointer {
-   int loc;int64_t visits;
+   int loc;int64_t visits;const SearchNode* ptr;
+   const SearchNode* getIfAllocated() const {return ptr;}
    int64_t getEdgeVisits() const {return visits;}
    int getMoveLocRelaxed() const {return loc;}
   };
@@ -146,13 +154,20 @@ extern "C" int kt_final_policy(const KTSelect::SearchParams* p,const Input* a,in
    stats.visits.store(a[i].visits);stats.weightSum.store(a[i].weight);
    stats.utilityAvg.store(a[i].utility);stats.scoreMeanAvg.store(a[i].scoreMean);
    stats.scoreMeanSqAvg.store(a[i].scoreMeanSq);
-   children.push_back({i,a[i].edgeVisits});
+   if(moments){
+    stats.utilitySqAvg.store(moments[2*i]);
+    stats.weightSqSum.store(moments[2*i+1]);
+   }
+   children.push_back({i,a[i].edgeVisits,&nodes[i]});
    policyProbs.push_back(a[i].policy);
    playSelectionValues.push_back(stats.getChildWeight(a[i].edgeVisits,a[i].visits));
    locsBuf.push_back(i);
   }
   double scaleMaxToAtLeast=10.0;
-  struct {double chosenMoveSubtract=0.,chosenMovePrune=1.;} searchParams;
+  struct {
+   double chosenMoveSubtract=0.,chosenMovePrune=1.,minVisitPropForLCB=.15;
+   bool useLcbForSelection=true,useNonBuggyLcb=true;
+  } searchParams;
 '''+choose+r'''
   {
    const auto& b=a[nonLCBBestIdx];
@@ -163,10 +178,27 @@ extern "C" int kt_final_policy(const KTSelect::SearchParams* p,const Input* a,in
     if(i!=nonLCBBestIdx)playSelectionValues[i]=std::ceil(s.getReducedPlaySelectionWeight(
       parent,policyProbs.data(),&nodes[i],i,b.scale,a[i].edgeVisits,best));
    }
+  }
+  auto finishWeights=[&] {
    double maxValue=*std::max_element(playSelectionValues.begin(),playSelectionValues.end());
    testAssert(maxValue>0. && maxValue<1e40);
 '''+finish+r'''
+  };
+  if(moves) {
+    if(!moments)return -1;
+    auto reduced=playSelectionValues;
+    finishWeights();
+    std::copy(playSelectionValues.begin(),playSelectionValues.end(),moves);
+    playSelectionValues.swap(reduced);
+    const bool neverUseLcb=false,alwaysComputeLcb=false;
+    const auto& node=parent;
+    std::vector<double> lcbBuf(numChildren),radiusBuf(numChildren);
+    auto getSelfUtilityLCBAndRadius=[&](const SearchNode& n,const SearchNode* c,int64_t v,Loc l,double& bound,double& radius){
+      s.getSelfUtilityLCBAndRadius(n,c,v,l,bound,radius);
+    };
+'''+lcb_bonus+r'''
   }
+  finishWeights();
   const auto& playSelectionValuesBuf=playSelectionValues;
   std::vector<std::pair<int,int16_t>> buf;
 #pragma GCC diagnostic push
@@ -177,12 +209,18 @@ extern "C" int kt_final_policy(const KTSelect::SearchParams* p,const Input* a,in
   return 0;
  } catch(...) {return -1;}
 }
+// Backwards-compatible non-LCB constructor profile.
+extern "C" int kt_final_policy(const KTSelect::SearchParams* p,const Input* a,int n,int16_t* out) {
+ return kt_policy_pair(p,a,n,out,nullptr,nullptr);
+}
 ''')
     lib=d/"libkt_child_selection.so"
     subprocess.run(["g++","-std=c++17","-O2","-Wall","-Wextra","-Werror","-shared","-fPIC","-I",str(d),str(cpp),"-o",str(lib)],check=True)
     dll=C.CDLL(str(lib));dll.kt_child_score.argtypes=[C.POINTER(Params),C.POINTER(Input),C.POINTER(C.c_double)];dll.kt_child_score.restype=C.c_int
     dll.kt_final_policy.argtypes=[C.POINTER(Params),C.POINTER(Input),C.c_int,C.POINTER(C.c_int16)]
     dll.kt_final_policy.restype=C.c_int
+    dll.kt_policy_pair.argtypes=dll.kt_final_policy.argtypes+[C.POINTER(C.c_double)]*2
+    dll.kt_policy_pair.restype=C.c_int
     return dll
 
 def evaluate(dll,params,inputs):
@@ -198,13 +236,19 @@ def from_snapshot(snapshot,edge_visits,**kw):
     return Input(visits=int(snapshot["visits"]),edgeVisits=edge_visits,weight=snapshot["weightSum"],
                  utility=snapshot["utilityAvg"],scoreMean=snapshot["scoreMeanAvg"],scoreMeanSq=snapshot["scoreMeanSqAvg"],**kw)
 
-def root_targets(search):
-    """Use the original constructor-default root reduction and training quantization."""
+def root_targets(search,*,selfplay=False):
+    """Ordinary non-LCB labels or a (training labels, non-LCB move weights) pair."""
     import numpy as np
     from katatank.fpu_bridge import evaluate as get_fpu
     from katatank.nn_features import ACTION_COUNT
     node=search.root
     out=np.zeros((node.arena.n,ACTION_COUNT),np.int16)
+    if selfplay:
+        from katatank.selfplay_policy import settings
+        cfg=settings()
+        if [cfg[k] for k in ("lcbStdevs","minVisitPropForLCB","chosenMoveSubtract","chosenMovePrune")]!=[5.,.15,0.,1.]:
+            raise ValueError("LCB profile changed")
+        play=np.zeros_like(out,dtype=np.float64)
     for seat,arms in enumerate(node.arms):
         if not arms:continue
         stats=node.stats[seat]
@@ -219,8 +263,14 @@ def root_targets(search):
             items[j]=from_snapshot(v,int(v["visits"]),policy=node.priors[seat,k],fpu=fv,parentWeightPerVisit=wpv,
                                    totalWeight=total,scale=scale,root=1,white=1,existing=1,countEdgeVisit=1)
         values=(C.c_int16*len(items))()
-        if search.sel.kt_final_policy(C.byref(search.sp),items,len(items),values):
+        if selfplay:
+            moments=(C.c_double*(2*len(items)))(*(v[k] for v in snaps.values() for k in ("utilitySqAvg","weightSqSum")))
+            moves=(C.c_double*len(items))()
+            if search.sel.kt_policy_pair(C.byref(search.sp),items,len(items),values,moments,moves):
+                raise RuntimeError("upstream LCB extraction failed")
+            play[seat,list(arms)]=list(moves)
+        elif search.sel.kt_final_policy(C.byref(search.sp),items,len(items),values):
             raise RuntimeError("upstream final policy extraction failed")
         out[seat,list(arms)]=list(values)
         if out[seat].max()<10 or out[seat].min()<0:raise ValueError("invalid scaled policy")
-    return out
+    return (out,play) if selfplay else out

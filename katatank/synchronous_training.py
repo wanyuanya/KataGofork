@@ -38,7 +38,7 @@ def upstream_defaults():
     return {k:int(re.search(r"^"+k+r"=(\d+)\b",src,re.M).group(1)) for k in names}
 def sha(path):
     with open(path,"rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
-def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None,cache=None,epoch_samples=0,train_ratio=None,root_policy=False):
+def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None,cache=None,epoch_samples=0,train_ratio=None,root_policy=False,scout_selfplay=False):
     """provider(cycle) -> trusted (initial arena, map identifier, game seed).
     Local only; one pass through each selected row per cycle. Prior model
     snapshots are retained to reverify previous data in memory mode.
@@ -54,6 +54,11 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
     if session is not None and not disk_window:raise ValueError("recovery needs disk window")
     if type(root_policy)!=bool or (trainer.state.get("tank_root_policy") and not root_policy):
         raise ValueError("root policy profile changed")
+    from katatank.selfplay_policy import PROFILE
+    if type(scout_selfplay)!=bool or (scout_selfplay and not root_policy):raise ValueError("scout self-play requires root policy")
+    if "tank_selfplay_profile" in trainer.state and (not scout_selfplay or trainer.state["tank_selfplay_profile"]!=PROFILE):
+        raise ValueError("cannot drop or switch the self-play profile")
+    if scout_selfplay:trainer.state["tank_selfplay_profile"]=PROFILE
     if root_policy:trainer.state["tank_root_policy"]=True
     if type(epoch_samples)!=int or epoch_samples<0 or epoch_samples%(6*trainer.batch_size) or epoch_samples>min(keep_rows,max_samples):
         raise ValueError("budget epoch must contain whole Lookahead blocks")
@@ -81,6 +86,8 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
     @contextmanager
     def make_search(e):
         with GraphTable(g) as table,WaveSearch(table,*libs,e,e.fingerprint.encode(),depth,leaf_batch=leaf_batch) as search:
+            # Gate games share the tank restriction but receive no self-play noise.
+            search.scout_only=scout_selfplay
             yield search
     start_cycle=0
     partial=None
@@ -124,15 +131,20 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
             seen.add((map_id,game_seed,evaluator.fingerprint))
             if progress:print(f"cycle={cycle} mode={initial.n} map={map_id} collecting",file=sys.stderr,flush=True)
             start_game=time.monotonic()
-            data=collect_search_game(initial,evaluator,factory,playouts,game_seed)
+            data=collect_search_game(initial,evaluator,factory,playouts,game_seed,selfplay=scout_selfplay)
             collect_seconds=time.monotonic()-start_game
             path=folder/f"game-{idx:06d}.npz";save(path,data,initial,evaluator.fingerprint)
             entries.append(dict(map_id=map_id,seed=game_seed,rows=len(data["seat"]),sha256=sha(path),mode=initial.n,
                 end_tick=data["end_tick"],decisions=len(data["joint_replay"]),collect_seconds=collect_seconds,
                 playouts_per_second=playouts*len(data["joint_replay"])/collect_seconds))
             rows=len(data["seat"])
+            if scout_selfplay:
+                battles=~data["prep"]
+                spread=(data["search_visits"][battles]>0).sum(axis=1)
+                entries[-1].update(profile=PROFILE,battle_rows=len(spread),visited_actions=int(spread.sum()),
+                    single_action_rows=int((spread==1).sum()),fire_choices=int(((data["chosen"][battles]-7)%2).sum()))
             del data
-            source=GameSource(path,initial.clone(),evaluator,factory,root_policy=root_policy)
+            source=GameSource(path,initial.clone(),evaluator,factory,root_policy=root_policy,selfplay=scout_selfplay)
             if store is None:sources.append(source)
             else:store.add(source)
             if progress:print(f"cycle={cycle} game={idx} rows={rows} saved",file=sys.stderr,flush=True)
@@ -206,6 +218,7 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
             cumulative_samples=last["samples"],checkpoint_sha256=sha(ckpt),swa_snapshots=int(restored.swa_model.n_averaged) if restored.swa_model is not None else 0,
             elapsed_seconds=time.monotonic()-started,window_storage="disk" if store is not None else "memory",verified_disk_bytes=store.disk_bytes if store is not None else 0,status="RESEARCH_CANDIDATE_NOT_GATED")
         record.update(train_bucket=budget,root_policy=root_policy,nn_cache_hits=getattr(evaluator,"hits",0),nn_cache_misses=getattr(evaluator,"misses",0))
+        if scout_selfplay:record["selfplay_profile"]=PROFILE
         selected=ckpt
         if gate_maps:
             challenger=NetworkEvaluator(restored.swa_model.module if next_swa else restored.model)
@@ -264,6 +277,7 @@ def parser():
     p.add_argument("--optimizer",choices=OPTIMIZERS,help="Fresh run defaults to SGD. Resume inherits the saved optimizer.")
     p.add_argument("--leaf-batch",type=int,default=1,help="Unique joint leaves per wave, 1 for serial traversal")
     p.add_argument("--root-policy",action="store_true",help="Use the upstream non-LCB final selection and integer policy target on replay")
+    p.add_argument("--scout-selfplay",action="store_true",help="Lock scout and use selfplay1 root noise, temperature and LCB targets. Requires --root-policy.")
     p.add_argument("--epoch-samples",type=int,default=0,help="Original train bucket epoch, multiple of batch * 6. Zero retains the legacy cap.")
     p.add_argument("--max-train-per-data",type=float,help="Original bucket refill per new verified row")
     p.add_argument("--nn-cache-power",type=int,choices=range(1,11),help="Enable native model and batch keyed NN cache")
@@ -273,6 +287,7 @@ def parser():
 
 def validate_launch(a):
     if a.recoverable:a.disk_window=True
+    if getattr(a,"scout_selfplay",False) and not a.root_policy:raise ValueError("--scout-selfplay requires --root-policy")
     if a.save_every_steps<6 or a.save_every_steps%6:raise ValueError("checkpoint interval must be a multiple of 6")
     validate_shuffle(a.shuffle_workers,a.shuffle_waves,a.disk_window)
     if not 1<=a.leaf_batch<=min(16,a.playouts):raise ValueError("leaf batch budget")
@@ -334,7 +349,7 @@ def launch(a,session=None):
             from katatank.nn_cache import NativeNNCache,build_cache
             lib=build_cache(resources.enter_context(tempfile.TemporaryDirectory()))
             cache=resources.enter_context(NativeNNCache(lib,a.nn_cache_power))
-        return run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session,cache=cache,epoch_samples=a.epoch_samples,train_ratio=a.max_train_per_data,root_policy=a.root_policy)
+        return run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session,cache=cache,epoch_samples=a.epoch_samples,train_ratio=a.max_train_per_data,root_policy=a.root_policy,scout_selfplay=getattr(a,"scout_selfplay",False))
 
 def execute(argv):
     if "--continue-run" in argv:

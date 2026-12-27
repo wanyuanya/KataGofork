@@ -78,17 +78,17 @@
     },
     "cpp/core/hash.h": {
       "oid": "bbfb8c0dd7149ad970603f090f2c54b40a0215cf",
-      "evidence": "Original Hash128 type",
+      "evidence": "Original Hash128 type Original core dependency of the compiled self-play Rand path.",
       "status": "original unchanged"
     },
     "cpp/core/sha2.h": {
       "oid": "ae40447bfb3b70a5260cc0fe880e504d37f69be6",
-      "evidence": "Original SHA256 interface",
+      "evidence": "Original SHA256 interface Original core dependency of the compiled self-play Rand path.",
       "status": "original unchanged"
     },
     "cpp/core/sha2.cpp": {
       "oid": "38c8070f542fc272e40f6f73eb594bef8d399e4d",
-      "evidence": "Whole original source compiled",
+      "evidence": "Whole original source compiled Original core dependency of the compiled self-play Rand path.",
       "status": "original unchanged"
     },
     "cpp/search/distributiontable.h": {
@@ -113,7 +113,7 @@
     },
     "cpp/search/searchhelpers.cpp": {
       "oid": "45c467c60df3667795e88111a7c7c3a6e50c3d0c",
-      "evidence": "Original result utility 259–264; Go-dependent score hook external",
+      "evidence": "Original result utility 259–264; Go-dependent score hook external Native move temperature, Dirichlet noise and LCB radius. See INTEGRATION_50.md.",
       "status": "original unchanged"
     },
     "cpp/search/evalcache.h": {
@@ -153,7 +153,7 @@
     },
     "cpp/search/searchparams.cpp": {
       "oid": "17075ef29510328e10bbc9381b2e763559c685ae",
-      "evidence": "Constructor defaults explicitly used for deterministic simultaneous marginal search; Go score utility disabled, no production tuning claim",
+      "evidence": "Constructor defaults explicitly used for deterministic simultaneous marginal search; Go score utility disabled, no production tuning claim Default chosenMoveTemperatureOnlyBelowProb, line 59.",
       "status": "original unchanged"
     },
     "python/train.py": {
@@ -233,7 +233,7 @@
     },
     "cpp/program/play.cpp": {
       "oid": "0cf3f02e5c6cdfec4a1d42574006e51169e41010",
-      "evidence": "Original extractQValueTargets L966–995 inspected; tank marginal arms use actual winloss mean and visit count, not a unique Go child; float targets and no score label 925-952 scale target to at least 10, clamp to 30000 and round to int16.",
+      "evidence": "Original extractQValueTargets L966–995 inspected; tank marginal arms use actual winloss mean and visit count, not a unique Go child; float targets and no score label 925-952 scale target to at least 10, clamp to 30000 and round to int16. Scout self-play separates non-LCB moves and LCB labels. See INTEGRATION_50.md.",
       "status": "original unchanged"
     },
     "python/muon/muon.py": {
@@ -248,8 +248,68 @@
     },
     "cpp/search/searchresults.cpp": {
       "oid": "645e4e32102078e41ebde6698de0f2b54110070f",
-      "evidence": "119-195, 318-328, 432-442 non-LCB reduction, prune and target rescaling under constructor defaults.",
+      "evidence": "119-195, 318-328, 432-442 non-LCB reduction, prune and target rescaling under constructor defaults. Scout self-play separates non-LCB moves and LCB labels. See INTEGRATION_50.md.",
       "status": "original unchanged, default path only"
+    },
+    "cpp/configs/training/selfplay1.cfg": {
+      "oid": "100a60d9cd5a4c43bc3cd4f47f2521cfad4013fb",
+      "evidence": "Scout profile reads the upstream training configuration.",
+      "status": "unchanged"
+    },
+    "cpp/core/bsearch.h": {
+      "oid": "dbdc1800592802185dd7a57f3545c8ba97c8fb35",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/global.cpp": {
+      "oid": "df6a560e5dc2a60dbd5181b0b4f876eac8711a59",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/global.h": {
+      "oid": "455cced8ad16f53f486852b796c9bbc9d5fc3c1d",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/md5.cpp": {
+      "oid": "22db3e6165a8cdf7965e6826515cb6f2daddf806",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/md5.h": {
+      "oid": "10826f0b26fe7f1cd8cd83b65d15d58624f922ca",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/os.h": {
+      "oid": "49192dbece53950fbd146b98170df8ea69ae6f69",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/rand.cpp": {
+      "oid": "16ebce2f0426cd9112a8c60ce44bad00f9417c7e",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/rand.h": {
+      "oid": "37c1e7ea6b975f2c7725b0b88287a7d37bcbc10e",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/rand_helpers.h": {
+      "oid": "d0178ede2a5414c8d7da126d0b5b165e2bcb6a32",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/test.h": {
+      "oid": "983978e4cdf76cf5ba6f0887683c9e69b8ede9d1",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
+    },
+    "cpp/core/timer.h": {
+      "oid": "c2ee19d087e3fb293606f53c90a45a50a27e45fc",
+      "evidence": "Original core dependency of the compiled self-play Rand path.",
+      "status": "unchanged"
     }
   }
 }

@@ -58,7 +58,11 @@ def mixture(dll,values,index,factor):
     return np.array(out[:3],np.float32)
 
 def targets(dll,data,area):
-    if data["schema"]!="katatank-search-visits-v1" or data["source"]!="simultaneous_marginal_search":raise ValueError("search provenance")
+    from katatank.search_data import SCHEMA,SCOUT_SCHEMA
+    if data["schema"] not in (SCHEMA,SCOUT_SCHEMA) or data["source"]!="simultaneous_marginal_search":raise ValueError("search provenance")
+    if data["schema"]==SCOUT_SCHEMA:
+        from katatank.selfplay_policy import PROFILE
+        if data.get("profile")!=PROFILE or "move_weights" not in data:raise ValueError("missing exploration evidence")
     values=np.asarray(data["root_values"],np.float64)
     points=np.asarray(data["terminal_points"],np.float64)/100
     seat=np.asarray(data["seat"]);tick=np.asarray(data["tick"]);joint=np.asarray(data["joint_replay"])

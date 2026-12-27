@@ -46,7 +46,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "d400942b6b883e3d5705b79f9312dafde5d5f66f"
+      "oid": "ad36accde169aabcc68cd67e8e23ea1024eaa20e"
     }
   },
   "katatank/manifest.json": {
@@ -181,7 +181,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "2233c10b0e2f533dfe72db335e585fc94280adf5"
+      "oid": "d981d84671e702492898cdbc8e6dcfdb37937f3f"
     }
   },
   "katatank/preflight.sh": {
@@ -231,7 +231,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "ce01879faf17d6e5d2b49fdfff18ea53f4a5cb0b"
+      "oid": "d51f81902a180092680dea22b8d7ae570d4a59b3"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -461,7 +461,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "075d7ed31dbf16a0540fcb8f58649c49b7803902"
+      "oid": "9498858ddd3e22c96e0b535ab314eca07ac6d0c9"
     }
   },
   "katatank/test_child_selection.py": {
@@ -661,7 +661,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "5d27fb7f9568bd293340b79eccd898749eca4ac2"
+      "oid": "a834f5cfa2f448007679bb84829f7b4d6a35f80c"
     }
   },
   "katatank/test_simultaneous_search.py": {
@@ -701,7 +701,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "2721d30dadddaa6ee1de73e4ead750998eaae088"
+      "oid": "0ee048e98b6a36a889f13bc853f646746feb02b5"
     }
   },
   "katatank/test_td_targets.py": {
@@ -771,7 +771,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "d434c3c244cb8eed4fe91c41d0952b71c95711c4"
+      "oid": "830af75a65b7f7522fc4d001d469c84496c34f67"
     }
   },
   "katatank/checkpoint_smoke.py": {
@@ -801,7 +801,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "1b6ec59e6df118fd2b70e660c3d2a5dc74df4fcd"
+      "oid": "f6fbce8259ce8b6bd13cb278343789d0d4178d52"
     }
   },
   "katatank/search_data_smoke.py": {
@@ -831,7 +831,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "e7e3b9463b400b975b8a1ae9b4dbeaf55f9d6317"
+      "oid": "498b8e6cb52ac43ffd8f6bb33d9799682f5b545e"
     }
   },
   "katatank/window_smoke.py": {
@@ -971,7 +971,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "e45d6d1f0be7e6c682f5cc6ccb7abda6c58ed30f"
+      "oid": "4fd1cc89da02c79483a24c9328f76c5233596423"
     }
   },
   "katatank/cycle_smoke.py": {
@@ -1382,6 +1382,36 @@
       "mode": "100644",
       "type": "blob",
       "oid": "52f823b3c0de196cb9b62851888910610fb8f869"
+    }
+  },
+  "katatank/selfplay_policy.py": {
+    "status": "A",
+    "reason": "Scout training, exploration, separate target checks and limitations",
+    "reference": "cpp/configs/training/selfplay1.cfg, cpp/search/searchhelpers.cpp, cpp/search/searchresults.cpp, cpp/program/play.cpp",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "67b642f3cf6e782a332178db7e35ad1c9f503acc"
+    }
+  },
+  "katatank/test_selfplay_policy.py": {
+    "status": "A",
+    "reason": "Scout training, exploration, separate target checks and limitations",
+    "reference": "cpp/configs/training/selfplay1.cfg, cpp/search/searchhelpers.cpp, cpp/search/searchresults.cpp, cpp/program/play.cpp",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "e5d847d253b9658c55dcf2c6c461063cf6286787"
+    }
+  },
+  "katatank/INTEGRATION_50.md": {
+    "status": "A",
+    "reason": "Scout training, exploration, separate target checks and limitations",
+    "reference": "cpp/configs/training/selfplay1.cfg, cpp/search/searchhelpers.cpp, cpp/search/searchresults.cpp, cpp/program/play.cpp",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "2c15a2644e56613080e2de812380b895940c1a7f"
     }
   }
 }
