@@ -1,7 +1,7 @@
 {
   "baseline": "74ba865fe380a9b5805749a2feae04c693c4bda5",
   "last_verified_port": "7e39addc265476347b383f5c49d99dd221bcccf3",
-  "controller_commit": "0777638ce0e8f6c2f32b106901f45e6fcfe06211",
+  "controller_commit": "e90e653bcf68866f545d0540ca1e3afc877b727c",
   "stages": {
     "official_source": {
       "status": "passed",
@@ -61,7 +61,7 @@
     "no_merge": true
   },
   "fidelity_audit": {
-    "controller": "0777638ce0e8f6c2f32b106901f45e6fcfe06211",
+    "controller": "e90e653bcf68866f545d0540ca1e3afc877b727c",
     "ledger": "audit_control/FIDELITY_GAPS.json",
     "release": "BLOCKED",
     "semantic_probes": "Run 52034289141 and live observer 52037141278 verified for checkpoint 46 only. Check the current SHA before use.",
@@ -155,5 +155,24 @@
     ],
     "controller_staging": 52076733002,
     "trial": "Two local GPU cycles on frozen training source 2191e7d (same implementation, prior local workflow pin). Restored 6216, trained to 6504 then 7272. First export matched 48 public observations. Starting model and first update each lost all 58 matched league games without timeouts. Do not promote."
+  },
+  "checkpoint51": {
+    "profile": "scout-rsi-1",
+    "promotion": "BLOCKED",
+    "controller_staging": 52080005115,
+    "receipt": {
+      "run": 52077123345,
+      "sha": "468e1fd17fde778ee9913dbbff43b98f1806dee9",
+      "status": "success",
+      "executed": 11,
+      "skipped": 1
+    },
+    "scope": "Match history informs the next policy-only trial. Local adapter and opponent files remain private. Compare both seats and re-evaluate on 348 more development games before retaining a candidate.",
+    "evidence": "Both new search producers lost all 58 local league games without timeouts. History replay started with 19 matched trials. Three supervised V17 updates scored 3, 8 and 9 wins over the same 58 games. All were rejected. No public arena or holdout result.",
+    "limitations": [
+      "The strongest confirmed direct policy uses a separate hybrid controller and public geometry features. It is not an interchangeable search checkpoint.",
+      "The adaptive local trainer is supervised. Full native search, unseen-map strength, timing and the eight open fidelity groups are unresolved.",
+      "Independent checks on this revision require a new run. The receipt only covers revision 50."
+    ]
   }
 }

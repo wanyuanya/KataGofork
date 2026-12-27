@@ -223,7 +223,7 @@ jobs:
           path: codeql-results
 
   independent:
-    uses: wanyuanya/KataGofork/.github/workflows/katatank-independent.yml@0777638ce0e8f6c2f32b106901f45e6fcfe06211
+    uses: wanyuanya/KataGofork/.github/workflows/katatank-independent.yml@e90e653bcf68866f545d0540ca1e3afc877b727c
     permissions:
       contents: read
 

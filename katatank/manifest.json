@@ -46,7 +46,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "ad36accde169aabcc68cd67e8e23ea1024eaa20e"
+      "oid": "333fbeab7522aecfd440fc2eb0c1eced1c3f2c6b"
     }
   },
   "katatank/manifest.json": {
@@ -231,7 +231,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "d51f81902a180092680dea22b8d7ae570d4a59b3"
+      "oid": "fe479ac3c0e69ff4b0b0239f9e70e4b676e6496d"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -1412,6 +1412,36 @@
       "mode": "100644",
       "type": "blob",
       "oid": "2c15a2644e56613080e2de812380b895940c1a7f"
+    }
+  },
+  "katatank/rsi.py": {
+    "status": "A",
+    "reason": "Reconstruct earlier match evidence and choose the next development trial",
+    "reference": "Local training orchestration and regression policy in INTEGRATION_51.md",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "47e2faf9e37dabc8e0dff06d30f7869f4fd9a593"
+    }
+  },
+  "katatank/test_rsi.py": {
+    "status": "A",
+    "reason": "Reconstruct earlier match evidence and choose the next development trial",
+    "reference": "Local training orchestration and regression policy in INTEGRATION_51.md",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "47013e13c9624fa5bbf5a239ddae5d016e55476c"
+    }
+  },
+  "katatank/INTEGRATION_51.md": {
+    "status": "A",
+    "reason": "Reconstruct earlier match evidence and choose the next development trial",
+    "reference": "Local training orchestration and regression policy in INTEGRATION_51.md",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b0358e2ebd59601e090d95be362d7b90d49b5eef"
     }
   }
 }
