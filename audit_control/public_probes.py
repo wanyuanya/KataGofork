@@ -19,6 +19,9 @@ def main():
         a=t.detach().cpu().contiguous().numpy()
         h.update(name.encode()+b"\0"+str(a.dtype).encode()+b"\0"+str(a.shape).encode()+b"\0"+a.tobytes())
     assert model_fingerprint(m)!=h.hexdigest()
+    from katatank.public_search import ObservationHistory
+    assert not build_model("b7c96h3tfrs-fson-silu-ktq").use_flex_attention
+    rebuilds=0
     checks=0;rows=0
     for n in (2,4,6):
         if n==6:
@@ -75,6 +78,15 @@ def main():
                     if j!=i:t.contactAcc+=3
                 assert b.observation(i)==a.observation(i)
                 for x,y in zip(row,encode(b,i)):np.testing.assert_array_equal(x,y)
+                if tick%4==0:
+                    # No native match is provided to either reconstruction.
+                    o,c=json.loads(json.dumps(a.observation(i)))
+                    restored,seat=ObservationHistory().reconstruct(o,c)
+                    assert seat==i and restored.observation(i)==(o,c)
+                    altered,_=ObservationHistory().reconstruct(*b.observation(i))
+                    assert altered.native_state_bytes()==restored.native_state_bytes()
+                    for left,right in zip(row,encode(restored,i)):np.testing.assert_array_equal(left,right)
+                    rebuilds+=1
                 # A visible HP change must affect the correct self feature.
                 altered=json.loads(json.dumps(obs));altered["players"][i]["hp"]+=1;altered["self"]["hp"]+=1
                 changed=encode_public(altered,conf)[1]
@@ -88,5 +100,6 @@ def main():
         try:load_checkpoint(p)
         except ValueError:pass
         else:raise AssertionError("old feature schema accepted")
-    print(json.dumps(dict(public_rows=rows,geometry_cells=checks,private_perturbation_invariance=True,visible_hp_sensitivity=True,legacy_checkpoint_rejected=True)))
+    assert rebuilds==72
+    print(json.dumps(dict(public_rebuilds=rebuilds,general_attention=True,public_rows=rows,geometry_cells=checks,private_perturbation_invariance=True,visible_hp_sensitivity=True,legacy_checkpoint_rejected=True)))
 if __name__=="__main__":main()

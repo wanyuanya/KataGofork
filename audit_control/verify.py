@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASE="74ba865fe380a9b5805749a2feae04c693c4bda5"
 TREE="27f72b7bb93bed29695f8aafa87fcc6e869647bd"
-LAST_VERIFIED="dc48640d5e3043f713f006462c17dc204709eeb2"
+LAST_VERIFIED="7e39addc265476347b383f5c49d99dd221bcccf3"
 ALLOWED=set([".github/workflows/katatank-audit.yml","katatank/BENCHMARK.md","katatank/ENVIRONMENT.md","katatank/README.md","katatank/REFEREE_SOURCE.md","katatank/STATE_BRIDGE.md","katatank/audit.py","katatank/bench_archive.py","katatank/contract.py","katatank/cpp/tank_state.cpp","katatank/cpp/tank_state.hpp","katatank/cpp_bridge.py","katatank/environment.py","katatank/manifest.json","katatank/native_arena.py","katatank/preflight.sh","katatank/referee_build.py","katatank/test_contract.py","katatank/test_cpp_bridge.py","katatank/test_environment.py","katatank/test_native_arena.py","katatank/upstream_interfaces.json","katatank/vendor/referee-source.zip","katatank/INDEPENDENT_AUDIT.md","katatank/PROGRESS.json"])
 ALLOWED.update(["katatank/puct_bridge.py","katatank/test_puct_bridge.py","katatank/PUCT_PORT.md"])
 ALLOWED.update(["AGENTS.md",".github/copilot-instructions.md","katatank/fpu_bridge.py","katatank/test_fpu_bridge.py","katatank/FPU_PORT.md"])
@@ -49,6 +49,8 @@ FROZEN[".github/workflows/katatank-watch.yml"]="03b70f035c2296dff0bdbe2e1ace8825
 ALLOWED.update(["katatank/test_async_search.py", "katatank/rotation_smoke.py", "katatank/async_search.py", "katatank/train_budget.py", "katatank/policy_export.py", "katatank/INTEGRATION_46.md"])
 FROZEN["katatank/test_async_search.py"]="4f88b575f6a4e2ca44be108ab3fe63b078ff00ef"
 FROZEN["katatank/rotation_smoke.py"]="70f102230e248c2f4e5a969d2ddf4d39fdc61b95"
+ALLOWED.update(["katatank/public_search.py","katatank/test_public_search.py","katatank/INTEGRATION_47.md"])
+FROZEN["katatank/test_public_search.py"]="f7b482c4aac591debfbe53519cad166a5dfdc057"
 REQUIRED_STAGES=("official_source","native_referee","cpp_state_bridge","search_integration","nn_integration","selfplay_training","export","strength_benchmark")
 
 def git(*args):
@@ -120,9 +122,11 @@ def verify(official,fork,port):
     if progress.get("last_verified_port")!=LAST_VERIFIED or progress.get("fidelity_audit",{}).get("release")!="BLOCKED":
         errors.append("unexpected completion or verification record")
     if progress.get("baseline")!=BASE:errors.append("progress baseline mismatch")
-    if progress.get("checkpoint45")!={"run":51940462751,"sha":LAST_VERIFIED,"status":"success","executed":11,"skipped":1}:
+    if progress.get("checkpoint45")!={"run":51940462751,"sha":"dc48640d5e3043f713f006462c17dc204709eeb2","status":"success","executed":11,"skipped":1}:
         errors.append("previous run receipt changed")
-    if progress.get("checkpoint46",{}).get("promotion")!="BLOCKED":
+    if progress.get("checkpoint46",{}).get("receipt")!={"run":52034289141,"sha":LAST_VERIFIED,"status":"success","executed":11,"skipped":1,"watch":52037141278}:
+        errors.append("missing verified 46 receipt")
+    if progress.get("checkpoint47",{}).get("promotion")!="BLOCKED" or progress.get("checkpoint46",{}).get("promotion")!="BLOCKED":
         errors.append("unapproved promotion")
     anchors=json.loads(git("show",port+":katatank/upstream_interfaces.json"))
     pins=anchors.get("interfaces",{})

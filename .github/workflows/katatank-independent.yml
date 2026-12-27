@@ -97,12 +97,12 @@ jobs:
           LIVE_CONTROL=$(git rev-parse refs/remotes/control/audit-control)
           export LIVE_CONTROL
           script="$(mktemp)"
-          git cat-file blob 86c65ec7cdd19cebcdfdd78cb44653fa229e39c6 > "$script"
-          test "$(git hash-object "$script")" = "86c65ec7cdd19cebcdfdd78cb44653fa229e39c6"
+          git cat-file blob 3fc732e0ed9fde1eceb1c8e334d5e0299a23fb76 > "$script"
+          test "$(git hash-object "$script")" = "3fc732e0ed9fde1eceb1c8e334d5e0299a23fb76"
           python "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee independent-audit.json
           mutation="$(mktemp)"
-          git cat-file blob b38e26d0c4fbac3c9d510c4615e84696a4886480 > "$mutation"
-          test "$(git hash-object "$mutation")" = "b38e26d0c4fbac3c9d510c4615e84696a4886480"
+          git cat-file blob ab2101e3b2c730d649e05f34a285295d89109150 > "$mutation"
+          test "$(git hash-object "$mutation")" = "ab2101e3b2c730d649e05f34a285295d89109150"
           python "$mutation" "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee mutation-audit.json
           git cat-file blob 7ae2a09c0fce864b4d52a83460cd5b9af7b97b9f > "$RUNNER_TEMP/function_inventory.py"
           python "$RUNNER_TEMP/function_inventory.py" refs/remotes/official/master refs/remotes/pristine/master "$target" upstream-inventory.json | tee inventory-summary.json
@@ -133,7 +133,7 @@ jobs:
         run: |
           git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
           git cat-file blob d89b4cdd98662152b663406af0d62ae41dc8e803 > "$RUNNER_TEMP/semantic_probes.py"
-          git cat-file blob 3d4263af6c29bca18e7c4fbdcb41fc2431e5a1be > fidelity-gaps.json
+          git cat-file blob 052a0c91d6909718823eb4cc3b357041bcf30598 > fidelity-gaps.json
       - name: Reproduce eight undetected counterexamples on checkpoint 20
         run: |
           set -euo pipefail
@@ -227,7 +227,7 @@ jobs:
           git cat-file blob 9982c47aa6d8a2ead9c713a8aba4aa1bb2cfcf6b > "$RUNNER_TEMP/cycle_probes.py"
           git cat-file blob 9a8a7af68815d287422859c75e417972944a6f9b > "$RUNNER_TEMP/gate_probes.py"
           git cat-file blob e216d1a1024b0969b0c00173e0c5fca37eb9690b > "$RUNNER_TEMP/q_probes.py"
-          git cat-file blob bdeaaa70de59a63fd54f2f76648fd0c88b60a1bc > "$RUNNER_TEMP/public_probes.py"
+          git cat-file blob 9bad3102c6e788d23b5c88d982eb5db909282a99 > "$RUNNER_TEMP/public_probes.py"
           git cat-file blob 73d0b618f8e082a1b575ef59f8097b0af4bdcb8d > "$RUNNER_TEMP/retained_loss_probes.py"
           git cat-file blob 31f378dc5ebb17315fc5907f5effbbcaef7835ca > "$RUNNER_TEMP/auxiliary_probes.py"
           git cat-file blob 5625a48fd89f7d62dc6028d9277de785b98d1c7a > "$RUNNER_TEMP/trajectory_aux_probes.py"

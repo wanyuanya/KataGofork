@@ -38,10 +38,14 @@ def main():
     ]
     historic=json.loads(run(["git","show",f"{port}:{p}"]))
     historic["checkpoint45"]["run"]=0
+    false46=json.loads(run(["git","show",f"{port}:{p}"]))
+    false46["checkpoint46"]["receipt"]["watch"]=0
     refs="katatank/upstream_interfaces.json"
     anchors=json.loads(run(["git","show",f"{port}:{refs}"]))
     del anchors["interfaces"]["cpp/search/searchresults.cpp"]
     cases.extend([
+      ("invented monitor evidence",{p:json.dumps(false46).encode()},"missing verified 46 receipt"),
+      ("skip public search checks",{"katatank/test_public_search.py":b"pass"},"frozen regression test"),
       ("invented previous evidence",{p:json.dumps(historic).encode()},"previous run receipt changed"),
       ("missing root selection evidence",{refs:json.dumps(anchors).encode()},"broken source references"),
       ("skip rotation regression",{wf:original.replace(b"python -m katatank.rotation_smoke",b"true")},"candidate workflow changed"),

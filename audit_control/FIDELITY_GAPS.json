@@ -22,8 +22,8 @@
       "G03",
       "Network and public state/action interface",
       "python/katago/train/model_pytorch.py; cpp/neuralnet/nninputs.h",
-      "katatank/nn_model.py; nn_features.py; katatank/policy_export.py",
-      "OPEN: Public V17 b7c96 policy inference compared. Full public search, hidden state, continuous controls and backend parity remain open."
+      "katatank/nn_model.py; nn_features.py; katatank/policy_export.py; katatank/public_search.py",
+      "OPEN: Local observation reconstruction and bounded WaveSearch use estimated hidden fields. Six-player masks need general attention. Backend, continuous controls and hidden-state parity remain open."
     ],
     [
       "G04",
@@ -51,7 +51,7 @@
       "Strength",
       "local 29 opponents including ArcZen2",
       "katatank/bench_archive.py",
-      "OPEN: No strength evidence. Archive opponents and benchmark holdouts remain private and unused."
+      "OPEN: A local development sample is not holdout evidence. No verified improvement or official strength result."
     ],
     [
       "G08",
@@ -263,5 +263,11 @@
     "prior_run": 51940462751,
     "status": "Requires current candidate job evidence. No release clearance.",
     "local_checks": "Generated properties, raw output comparisons and exact training restart on synthetic fixtures. No private opponents."
+  },
+  "checkpoint47": {
+    "previous": "7e39addc265476347b383f5c49d99dd221bcccf3",
+    "run": 52034289141,
+    "watch": 52037141278,
+    "scope": "Public inputs only. No online deployment or strength approval. Latency must be measured independently."
   }
 }
