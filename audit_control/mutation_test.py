@@ -36,6 +36,17 @@ def main():
       ("skip feedback regression",{wf:original.replace(b"python -m katatank.feedback_smoke",b"true")},"candidate workflow changed"),
       ("replace controller pin",{wf:original.replace(progress["controller_commit"].encode(),b"0"*40)},"inconsistent audit controller pin"),
     ]
+    historic=json.loads(run(["git","show",f"{port}:{p}"]))
+    historic["checkpoint45"]["run"]=0
+    refs="katatank/upstream_interfaces.json"
+    anchors=json.loads(run(["git","show",f"{port}:{refs}"]))
+    del anchors["interfaces"]["cpp/search/searchresults.cpp"]
+    cases.extend([
+      ("invented previous evidence",{p:json.dumps(historic).encode()},"previous run receipt changed"),
+      ("missing root selection evidence",{refs:json.dumps(anchors).encode()},"broken source references"),
+      ("skip rotation regression",{wf:original.replace(b"python -m katatank.rotation_smoke",b"true")},"candidate workflow changed"),
+      ("replace async checks",{"katatank/test_async_search.py":b"pass"},"frozen regression test"),
+    ])
     reports=[]
     for name,edits,expected in cases:
         bad=mutate(port,edits)

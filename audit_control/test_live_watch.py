@@ -10,9 +10,12 @@ class TestLiveWatch(unittest.TestCase):
         self.runs=[dict(id=9,head_sha="2"*40,event="push",status="completed",conclusion="success",
                         html_url="fixture",run_attempt=1,path=watch.WORKFLOW)]
         self.objects={"original":1}
+        self.artifacts=[dict(name=n,expired=False,size_in_bytes=300,workflow_run=dict(head_sha="2"*40),
+                            digest="sha256:"+"9"*64) for n in sorted(watch.ARTIFACTS)]
         def api(path):
             if "/contents/" in path:
                 return dict(content=base64.b64encode(("katatank-independent.yml@"+"1"*40).encode()))
+            if "/artifacts" in path:return dict(artifacts=self.artifacts,total_count=len(self.artifacts))
             if "/jobs" in path:return dict(jobs=self.jobs)
             if "/actions/runs?" in path:return dict(workflow_runs=self.runs)
             raise AssertionError(path)
@@ -31,6 +34,17 @@ class TestLiveWatch(unittest.TestCase):
         self.assertEqual(status(candidate="3"*40),"MISSING_AUDIT")
         self.objects.clear()
         self.assertEqual(status(),"ORIGINAL_CHANGED")
+
+    def test_receipts(self):
+        for edit in [dict(expired=True),dict(workflow_run=dict(head_sha="0"*40)),dict(size_in_bytes=0),dict(digest="")]:
+            with patch.dict(self.artifacts[0],edit):self.assertEqual(watch.cycle()["status"],"INVALID_ARTIFACT")
+        self.artifacts.append(self.artifacts[0])
+        self.assertEqual(watch.cycle()["status"],"INVALID_ARTIFACT")
+        self.artifacts.pop()
+        self.artifacts.pop()
+        self.assertEqual(watch.cycle()["status"],"MISSING_ARTIFACTS")
+        self.jobs.append(self.jobs[0])
+        self.assertEqual(watch.cycle()["status"],"AMBIGUOUS_JOBS")
 
     def test_jobs_and_race(self):
         self.jobs[0]["conclusion"]="skipped"

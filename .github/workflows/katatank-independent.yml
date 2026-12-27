@@ -97,12 +97,12 @@ jobs:
           LIVE_CONTROL=$(git rev-parse refs/remotes/control/audit-control)
           export LIVE_CONTROL
           script="$(mktemp)"
-          git cat-file blob 1eceec6158d2d45b52aa398367c7e85496b6549f > "$script"
-          test "$(git hash-object "$script")" = "1eceec6158d2d45b52aa398367c7e85496b6549f"
+          git cat-file blob 86c65ec7cdd19cebcdfdd78cb44653fa229e39c6 > "$script"
+          test "$(git hash-object "$script")" = "86c65ec7cdd19cebcdfdd78cb44653fa229e39c6"
           python "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee independent-audit.json
           mutation="$(mktemp)"
-          git cat-file blob c0e6268e88cb9b09a89b9e79d47040d290e02b58 > "$mutation"
-          test "$(git hash-object "$mutation")" = "c0e6268e88cb9b09a89b9e79d47040d290e02b58"
+          git cat-file blob b38e26d0c4fbac3c9d510c4615e84696a4886480 > "$mutation"
+          test "$(git hash-object "$mutation")" = "b38e26d0c4fbac3c9d510c4615e84696a4886480"
           python "$mutation" "$script" refs/remotes/official/master refs/remotes/pristine/master "$target" | tee mutation-audit.json
           git cat-file blob 7ae2a09c0fce864b4d52a83460cd5b9af7b97b9f > "$RUNNER_TEMP/function_inventory.py"
           python "$RUNNER_TEMP/function_inventory.py" refs/remotes/official/master refs/remotes/pristine/master "$target" upstream-inventory.json | tee inventory-summary.json
@@ -133,7 +133,7 @@ jobs:
         run: |
           git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
           git cat-file blob d89b4cdd98662152b663406af0d62ae41dc8e803 > "$RUNNER_TEMP/semantic_probes.py"
-          git cat-file blob 938f9aeef947f49497337e089503ac8835a39dfb > fidelity-gaps.json
+          git cat-file blob 3d4263af6c29bca18e7c4fbdcb41fc2431e5a1be > fidelity-gaps.json
       - name: Reproduce eight undetected counterexamples on checkpoint 20
         run: |
           set -euo pipefail
@@ -201,6 +201,11 @@ jobs:
           python-version: '3.11'
       - run: |
           python -m pip install numpy==2.2.6 packaging==25.0 pytest==8.4.2
+          python -m pip install --only-binary=:all: --require-hashes -r /dev/stdin <<'QA'
+          attrs==25.3.0 --hash=sha256:427318ce031701fea540783410126f03899a97ffc6f61596ad581ac2e40e3bc3
+          sortedcontainers==2.4.0 --hash=sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0
+          hypothesis==6.135.26 --hash=sha256:fa237cbe2ae2c31d65f7230dcb866139ace635dcfec6c30dddf25974dd8ff4b9
+          QA
           python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
       - name: Independent optimizer reference
         env:
@@ -209,6 +214,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags https://github.com/wanyuanya/KataGofork.git +katatank:refs/remotes/pristine/katatank +audit-control:refs/remotes/control/audit-control
+          git cat-file blob 44956b3f7c6794edd05bf53e54c69a7295fd02a1 > "$RUNNER_TEMP/evidence_probes.py"
           git cat-file blob fdae4628b9b7a10a3254343fb820f6b4c7d0b682 > "$RUNNER_TEMP/session_probes.py"
           git cat-file blob 32aba473affa82d9808cad064eb72ee10e63b192 > "$RUNNER_TEMP/optimizer_probes.py"
           git cat-file blob 7de4e784c0beedc0b500d44446521a5365e3de3a > "$RUNNER_TEMP/checkpoint_probes.py"
@@ -240,8 +246,9 @@ jobs:
           fi
           git worktree add --detach "$RUNNER_TEMP/optimizer-candidate" "$target"
           cd "$RUNNER_TEMP/optimizer-candidate"
-          git diff --exit-code 7c2d949c89872bcb040e8ee1189cd3193ee4a3bb "$target" -- python
+          git diff --exit-code 74ba865fe380a9b5805749a2feae04c693c4bda5 "$target" -- python
           (cd python && env -u KATAGO_FUSED_SWIGLU_KERNEL KATAGO_MUON_BATCHED_NS=0 python -m pytest -p no:cacheprovider -q tests/test_{board_zobrist,startposrules,training_data_generator,perf_config,muon_state_loading,floored_weight_decay}.py) | tee "$GITHUB_WORKSPACE/retained-tests.txt"
+          python "$RUNNER_TEMP/evidence_probes.py" | tee "$GITHUB_WORKSPACE/evidence-probes.json"
           python "$RUNNER_TEMP/session_probes.py" | tee "$GITHUB_WORKSPACE/session-probes.json"
           python "$RUNNER_TEMP/shuffle_probes.py" | tee "$GITHUB_WORKSPACE/shuffle-probes.json"
           python "$RUNNER_TEMP/optimizer_probes.py" | tee "$GITHUB_WORKSPACE/optimizer-probes.json"
@@ -287,4 +294,5 @@ jobs:
             feedback-probes.json
             retained-tests.txt
             shuffle-probes.json
+            evidence-probes.json
             session-probes.json

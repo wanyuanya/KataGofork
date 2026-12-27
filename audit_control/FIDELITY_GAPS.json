@@ -1,6 +1,6 @@
 {
-  "baseline": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
-  "reviewed_candidate": "c25a35f81f6c2991c5018f7f5f8e523bb6e50bda",
+  "baseline": "74ba865fe380a9b5805749a2feae04c693c4bda5",
+  "reviewed_candidate": "dc48640d5e3043f713f006462c17dc204709eeb2",
   "release_status": "BLOCKED",
   "scope": "Independent-controller review of actual source at the checkpoint; human/AI-authored inventory, not automated proof. Update with concrete integration evidence, never simply because tests are green.",
   "gaps": [
@@ -8,57 +8,57 @@
       "G01",
       "Original full asynchronous search",
       "cpp/search/search.cpp 1330-1565; cpp/search/searchexplorehelpers.cpp",
-      "katatank/simultaneous_search.py; wave_search.py",
-      "OPEN: real simultaneous marginal search and deterministic wave evaluation verified; original asynchronous recursion, atomic expansion, full final selection and graph catch-up incomplete."
+      "katatank/simultaneous_search.py; wave_search.py; katatank/async_search.py",
+      "OPEN: Asynchronous leaf expansion and joint-edge catch-up tested under a single graph writer. Full native multi-writer playoutDescend parity remains open."
     ],
     [
       "G02",
       "Persistent tree, cache, bias",
       "cpp/search/searchupdatehelpers.cpp; evalcache.h; subtreevaluebiastable.h",
-      "katatank/recompute_bridge.py; nn_cache.py",
-      "OPEN: retained native marginal parent/dirtyCounter and original NN cache verified; complete SearchNode graph lifecycle, live search evalcache, bias/cap, concurrency incomplete."
+      "katatank/recompute_bridge.py; nn_cache.py; katatank/nn_cache.py",
+      "OPEN: Root reuse and native batched inference cache tested. Live evaluation-cache bias, caps and entire native graph lifecycle remain open."
     ],
     [
       "G03",
       "Network and public state/action interface",
       "python/katago/train/model_pytorch.py; cpp/neuralnet/nninputs.h",
-      "katatank/nn_model.py; nn_features.py",
-      "OPEN: V15 and two V17 configurations, optional Q, public encoding verified; full GPU/backend parity, hidden-state search reconstruction and continuous action space incomplete."
+      "katatank/nn_model.py; nn_features.py; katatank/policy_export.py",
+      "OPEN: Public V17 b7c96 policy inference compared. Full public search, hidden state, continuous controls and backend parity remain open."
     ],
     [
       "G04",
       "Original training targets",
       "cpp/dataio/trainingwrite.cpp; python/katago/train/metrics_pytorch.py",
-      "katatank/search_data.py; trajectory_targets.py; loss_policy.py",
-      "OPEN: checkpoint 42 has 5 default and 9 conditional terms under test. The other 11 Go terms are retained disabled. Original final policy selection, time calibration and game-specific equivalence unresolved."
+      "katatank/search_data.py; trajectory_targets.py; loss_policy.py; katatank/child_selection.py",
+      "OPEN: Default root integer policy target on verified marginal arms available. LCB, human mixing, Go-only terms, time and gameplay calibration remain open."
     ],
     [
       "G05",
       "Training production pipeline",
       "python/train.py; python/shuffle.py; python/selfplay/synchronous_loop.sh",
-      "katatank/trainer_step.py; training_window.py; synchronous_training.py; checkpoint.py; gatekeeper.py",
-      "OPEN. Local single-device recovery at synchronized boundaries under audit. Full upstream train-bucket scheduling, directory rotation, asynchronous training, multiplayer gate and sustained throughput unresolved."
+      "katatank/trainer_step.py; training_window.py; synchronous_training.py; checkpoint.py; gatekeeper.py; katatank/train_budget.py, katatank/gatekeeper.py",
+      "OPEN: Upstream bucket blocks, recoverable local windows, verified 2/4/6 rotations and replay tested locally. No fully asynchronous directory management, distributed or long training evidence."
     ],
     [
       "G06",
       "Official submission",
       "tank rule contract",
-      "katatank/bench_archive.py",
-      "OPEN: no public-only search state estimator or <=10MB single Python export, no 100ms decision proof or server parity."
+      "katatank/bench_archive.py; katatank/policy_export.py",
+      "OPEN: Single Python policy export below 10 MB on a local b7c96 checkpoint needs NumPy. No deadline or package availability guarantees on the server, no online submission."
     ],
     [
       "G07",
       "Strength",
       "local 29 opponents including ArcZen2",
       "katatank/bench_archive.py",
-      "OPEN: no trained strength candidate or full private archive benchmark and 5000-game evidence."
+      "OPEN: No strength evidence. Archive opponents and benchmark holdouts remain private and unused."
     ],
     [
       "G08",
       "Independent governance",
       "GitHub PR #1; Issue #2",
-      "audit-control",
-      "Controller and candidate share an owner. Static analysis, GitHub runners and original tests provide evidence with limited scope. No confirmed external review or enforced branch protection."
+      "audit-control; audit_control/evidence_probes.py",
+      "OPEN: Independent control branch uses frozen generated properties and artifact receipts. Same repository owner. No human approval or third party custody."
     ]
   ],
   "checkpoint21": {
@@ -250,10 +250,18 @@
   },
   "proposed_checkpoint45": "Move to wanyuanya/KataGofork. Preserve original master and both original Actions files. Check original OpenCL build on pushes, add a scheduled lightweight observer, compare independent process interruption against a continuous run, require frozen recovery and extension checks.",
   "checkpoint45_local": {
-    "status": "Candidate cloud audit pending",
+    "status": "Prior push completed. Run 51940462751, 11 jobs passed, one conditional skip.",
     "reference_repository": "wanyuan1369/KataGofork",
     "current_repository": "wanyuanya/KataGofork",
     "scope": "Synthetic b2c16, one device at a time. No live opponent, private weights, or arena submission.",
     "interruption": "CPU and RTX 4060 Laptop SGD ran in three processes each. Stopped after row 16, resumed at row 12, exact 47 model entries, 35 optimizer slots and 2 SWA snapshots at row 24. The initial CUDA mismatch required deterministic kernels. CPU AdamW extension compared exactly at row 48."
+  },
+  "checkpoint46": {
+    "official": "74ba865fe380a9b5805749a2feae04c693c4bda5",
+    "prior_official": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
+    "prior_candidate": "dc48640d5e3043f713f006462c17dc204709eeb2",
+    "prior_run": 51940462751,
+    "status": "Requires current candidate job evidence. No release clearance.",
+    "local_checks": "Generated properties, raw output comparisons and exact training restart on synthetic fixtures. No private opponents."
   }
 }

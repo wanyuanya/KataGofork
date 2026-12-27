@@ -2,9 +2,9 @@
 import hashlib, json, os, subprocess, sys, re
 from pathlib import Path
 
-BASE="7c2d949c89872bcb040e8ee1189cd3193ee4a3bb"
-TREE="9c56d5aea46a5d1721f45141cec5fd6f3102033b"
-LAST_VERIFIED="c25a35f81f6c2991c5018f7f5f8e523bb6e50bda"
+BASE="74ba865fe380a9b5805749a2feae04c693c4bda5"
+TREE="27f72b7bb93bed29695f8aafa87fcc6e869647bd"
+LAST_VERIFIED="dc48640d5e3043f713f006462c17dc204709eeb2"
 ALLOWED=set([".github/workflows/katatank-audit.yml","katatank/BENCHMARK.md","katatank/ENVIRONMENT.md","katatank/README.md","katatank/REFEREE_SOURCE.md","katatank/STATE_BRIDGE.md","katatank/audit.py","katatank/bench_archive.py","katatank/contract.py","katatank/cpp/tank_state.cpp","katatank/cpp/tank_state.hpp","katatank/cpp_bridge.py","katatank/environment.py","katatank/manifest.json","katatank/native_arena.py","katatank/preflight.sh","katatank/referee_build.py","katatank/test_contract.py","katatank/test_cpp_bridge.py","katatank/test_environment.py","katatank/test_native_arena.py","katatank/upstream_interfaces.json","katatank/vendor/referee-source.zip","katatank/INDEPENDENT_AUDIT.md","katatank/PROGRESS.json"])
 ALLOWED.update(["katatank/puct_bridge.py","katatank/test_puct_bridge.py","katatank/PUCT_PORT.md"])
 ALLOWED.update(["AGENTS.md",".github/copilot-instructions.md","katatank/fpu_bridge.py","katatank/test_fpu_bridge.py","katatank/FPU_PORT.md"])
@@ -40,12 +40,15 @@ ALLOWED.update(["katatank/OPTIMISTIC_PORT.md","katatank/optimistic_targets.py","
 ALLOWED.update(["katatank/DISK_WINDOW_PORT.md","katatank/disk_window.py","katatank/disk_smoke.py"])
 ALLOWED.add("katatank/feedback_smoke.py")
 ALLOWED.update(["katatank/two_phase_shuffle.py","katatank/shuffle_smoke.py"])
-FROZEN={"katatank/disk_smoke.py":"b130c1d61f2175c881d993fede95c273b38bf889","katatank/optimistic_smoke.py":"cc3ccff856055c734adb701e9d59317e22b0c142","katatank/pilot_smoke.py":"0815dcad69e8449052ba6580b8a8cb4199f20bf7","katatank/trajectory_aux_smoke.py":"8d3582353d60fa1d1f222bfa514490c66419c1f7","katatank/auxiliary_smoke.py":"9880df8bdcf3c4558be13fa60eb5211a332bcffe","katatank/loss_policy_smoke.py":"969a22eafa5b79552cd05deff1591449c564639a","katatank/public_smoke.py":"bb42d296cbce5ba4c0e24982bfdd2b1df5deac7d","katatank/q_smoke.py":"2b60ca554ca58ad66e92f5dd9f4f47be0552cd6b","katatank/gatekeeper_smoke.py":"54dadeba7c647bcd499a5d5ddf53fc7cb4248a5c","katatank/cycle_smoke.py":"616277a3ded43dcb42fe81924735bb5b0847e645","katatank/test_wave_search.py":"0b1d727e7651c8eecced949bc6511d91f81cc6db","katatank/test_persistent_marginal.py":"2de5452d31179491816fbe633bd8c898a9acd31b","katatank/nn_cache_smoke.py":"63e5ed7eb425665a97387454c09444f810e844d7","katatank/v17_trainer_smoke.py":"215a195206288c526fb5d93fa08a4938c3367495","katatank/transformer_smoke.py":"c4e466dbb1b27a581dc2c5a0c45f4c91dd8d4c1e","katatank/window_smoke.py":"21849186394b78dce85a14127965be4db3f8e495","katatank/search_data_smoke.py":"6203918663e1eea7e85f6ec5e21648cb0ca4c94d","katatank/checkpoint_smoke.py":"b06a674e8e4919e69e9e418ae1aba5db087dc91d","katatank/trainer_smoke.py":"6686db1dc066311d6449d92c3125e5c20d48e44d","katatank/test_td_targets.py":"1b1da6e85c981668ad881c45f9fa42eb1a6d6834","katatank/td_nn_smoke.py":"d6b99d4c5ebd7e46f96c7ee2b63e5016ad83baed","katatank/test_simultaneous_search.py":"fe8237626a41342deea6152374e4ef43fc1a429e","katatank/simultaneous_nn_smoke.py":"e7b4bf8a59c8bffb21827a89f72a353415da0659","katatank/trajectory_smoke.py":"dd4fa2a30073d5013ac927e52598883ec7ad96ee","katatank/nn_smoke.py":"4dd2d35e7de8b762e00d972bd5b37019ed3100c9","katatank/test_search_path.py":"ed2ab61ddbb31cc4d0380fccdf86a502187611d4","katatank/test_recompute_bridge.py":"ec2d439545a71b72a90c1f423c4dae2707097a48","katatank/test_backup_bridge.py":"8e090865febdbd984a0eae0e14b7f56ea1989de1","katatank/test_child_selection.py":"bd80359b9814d9a7b4720f3acbe3961c22cd40c0","katatank/test_joint_graph.py":"f3c47f075388c9a8446c97b56ce53e4ed97f74af","katatank/test_graph_bridge.py":"cb05524d642e01c30ecf29cefc58bfbdf640775f","katatank/test_node_stats_bridge.py":"a06cfcb9cf6be8242ce60539e932eedae511b84b","katatank/test_fpu_bridge.py":"38cafad432fdb82c462cbede89629e91da23a622","AGENTS.md":"10a66093a28b1f42be48a6bc6db0eba516eefa04",".github/copilot-instructions.md":"3cece8ef03ff066986060e4f91211519a7430cec","katatank/test_puct_bridge.py":"99511496a7ed710b74fcee3295ce4721d4db1e30","katatank/referee_build.py":"d6945baefe6cbf1f388ef38ef755104e193f0045","katatank/test_contract.py":"34a3943a1c92fc17af300cdae01923cc0adbe964","katatank/test_cpp_bridge.py":"d45c24a3551ef490c149c992ac6798921ffcdeff","katatank/test_environment.py":"b7a2969d67452669fbea7ba474557dad9a34e84d","katatank/test_native_arena.py":"3454753b76aea3d9c31d7d0d8c8d79cbcee1ff90","katatank/vendor/referee-source.zip":"8250cfa2b277200552a5b1e877679e600594cb14"}
+FROZEN={"katatank/disk_smoke.py":"b130c1d61f2175c881d993fede95c273b38bf889","katatank/optimistic_smoke.py":"cc3ccff856055c734adb701e9d59317e22b0c142","katatank/pilot_smoke.py":"0815dcad69e8449052ba6580b8a8cb4199f20bf7","katatank/trajectory_aux_smoke.py":"8d3582353d60fa1d1f222bfa514490c66419c1f7","katatank/auxiliary_smoke.py":"9880df8bdcf3c4558be13fa60eb5211a332bcffe","katatank/loss_policy_smoke.py":"969a22eafa5b79552cd05deff1591449c564639a","katatank/public_smoke.py":"bb42d296cbce5ba4c0e24982bfdd2b1df5deac7d","katatank/q_smoke.py":"2b60ca554ca58ad66e92f5dd9f4f47be0552cd6b","katatank/gatekeeper_smoke.py":"54dadeba7c647bcd499a5d5ddf53fc7cb4248a5c","katatank/cycle_smoke.py":"616277a3ded43dcb42fe81924735bb5b0847e645","katatank/test_wave_search.py":"0b1d727e7651c8eecced949bc6511d91f81cc6db","katatank/test_persistent_marginal.py":"2de5452d31179491816fbe633bd8c898a9acd31b","katatank/nn_cache_smoke.py":"63e5ed7eb425665a97387454c09444f810e844d7","katatank/v17_trainer_smoke.py":"215a195206288c526fb5d93fa08a4938c3367495","katatank/transformer_smoke.py":"c4e466dbb1b27a581dc2c5a0c45f4c91dd8d4c1e","katatank/window_smoke.py":"21849186394b78dce85a14127965be4db3f8e495","katatank/search_data_smoke.py":"6203918663e1eea7e85f6ec5e21648cb0ca4c94d","katatank/checkpoint_smoke.py":"b06a674e8e4919e69e9e418ae1aba5db087dc91d","katatank/trainer_smoke.py":"6686db1dc066311d6449d92c3125e5c20d48e44d","katatank/test_td_targets.py":"1b1da6e85c981668ad881c45f9fa42eb1a6d6834","katatank/td_nn_smoke.py":"d6b99d4c5ebd7e46f96c7ee2b63e5016ad83baed","katatank/test_simultaneous_search.py":"fe8237626a41342deea6152374e4ef43fc1a429e","katatank/simultaneous_nn_smoke.py":"e7b4bf8a59c8bffb21827a89f72a353415da0659","katatank/trajectory_smoke.py":"dd4fa2a30073d5013ac927e52598883ec7ad96ee","katatank/nn_smoke.py":"4dd2d35e7de8b762e00d972bd5b37019ed3100c9","katatank/test_search_path.py":"ed2ab61ddbb31cc4d0380fccdf86a502187611d4","katatank/test_recompute_bridge.py":"ec2d439545a71b72a90c1f423c4dae2707097a48","katatank/test_backup_bridge.py":"8e090865febdbd984a0eae0e14b7f56ea1989de1","katatank/test_child_selection.py":"bd80359b9814d9a7b4720f3acbe3961c22cd40c0","katatank/test_joint_graph.py":"f3c47f075388c9a8446c97b56ce53e4ed97f74af","katatank/test_graph_bridge.py":"cb05524d642e01c30ecf29cefc58bfbdf640775f","katatank/test_node_stats_bridge.py":"a06cfcb9cf6be8242ce60539e932eedae511b84b","katatank/test_fpu_bridge.py":"38cafad432fdb82c462cbede89629e91da23a622","AGENTS.md":"10a66093a28b1f42be48a6bc6db0eba516eefa04",".github/copilot-instructions.md":"47d688e250b89f3e643e5928e93698e22ce6d05d","katatank/test_puct_bridge.py":"99511496a7ed710b74fcee3295ce4721d4db1e30","katatank/referee_build.py":"d6945baefe6cbf1f388ef38ef755104e193f0045","katatank/test_contract.py":"34a3943a1c92fc17af300cdae01923cc0adbe964","katatank/test_cpp_bridge.py":"d45c24a3551ef490c149c992ac6798921ffcdeff","katatank/test_environment.py":"b7a2969d67452669fbea7ba474557dad9a34e84d","katatank/test_native_arena.py":"3454753b76aea3d9c31d7d0d8c8d79cbcee1ff90","katatank/vendor/referee-source.zip":"8250cfa2b277200552a5b1e877679e600594cb14"}
 FROZEN["katatank/feedback_smoke.py"]="94ec317bb7dea1442b69de156d335df0cff4d09b"
 FROZEN["katatank/shuffle_smoke.py"]="57e6e529eb396b1d8092206e2c2d369590ae6209"
 ALLOWED.update(["katatank/training_session.py","katatank/session_smoke.py",".github/workflows/katatank-watch.yml"])
 FROZEN["katatank/session_smoke.py"]="8f4717d63bf165ae4604d7103c6609173684fa42"
-FROZEN[".github/workflows/katatank-watch.yml"]="a70465bb51bb6be6abc2e0f142869770d159e1ff"
+FROZEN[".github/workflows/katatank-watch.yml"]="03b70f035c2296dff0bdbe2e1ace88258bf8a96d"
+ALLOWED.update(["katatank/test_async_search.py", "katatank/rotation_smoke.py", "katatank/async_search.py", "katatank/train_budget.py", "katatank/policy_export.py", "katatank/INTEGRATION_46.md"])
+FROZEN["katatank/test_async_search.py"]="4f88b575f6a4e2ca44be108ab3fe63b078ff00ef"
+FROZEN["katatank/rotation_smoke.py"]="70f102230e248c2f4e5a969d2ddf4d39fdc61b95"
 REQUIRED_STAGES=("official_source","native_referee","cpp_state_bridge","search_integration","nn_integration","selfplay_training","export","strength_benchmark")
 
 def git(*args):
@@ -108,7 +111,7 @@ def verify(official,fork,port):
     pattern=r"katatank-independent\.yml@([0-9a-f]{40})"
     pins=re.findall(pattern,workflow)
     canonical=re.sub(pattern,"katatank-independent.yml@PIN",workflow)
-    if hashlib.sha256(canonical.encode()).hexdigest()!="96ae0f65d3c63155151fda048c5c3e2f2e4b896a1599f74b3b987faaf55b5cad":
+    if hashlib.sha256(canonical.encode()).hexdigest()!="08a17c720b5c4e6ee06be34d212aa16a4c8375701001bf0675eb7bf314adc066":
         errors.append("candidate workflow changed outside approved policy")
     if len(pins)!=1 or pins[0]!=progress.get("controller_commit") or pins[0]!=progress.get("fidelity_audit",{}).get("controller"):
         errors.append("inconsistent audit controller pin")
@@ -117,6 +120,16 @@ def verify(official,fork,port):
     if progress.get("last_verified_port")!=LAST_VERIFIED or progress.get("fidelity_audit",{}).get("release")!="BLOCKED":
         errors.append("unexpected completion or verification record")
     if progress.get("baseline")!=BASE:errors.append("progress baseline mismatch")
+    if progress.get("checkpoint45")!={"run":51940462751,"sha":LAST_VERIFIED,"status":"success","executed":11,"skipped":1}:
+        errors.append("previous run receipt changed")
+    if progress.get("checkpoint46",{}).get("promotion")!="BLOCKED":
+        errors.append("unapproved promotion")
+    anchors=json.loads(git("show",port+":katatank/upstream_interfaces.json"))
+    pins=anchors.get("interfaces",{})
+    required={"cpp/search/searchresults.cpp","cpp/program/play.cpp","cpp/search/search.cpp","python/train.py","python/katago/train/data_processing_pytorch.py","python/katago/train/model_pytorch.py"}
+    if anchors.get("baseline")!=BASE or not required<=pins.keys() or any(
+            not item.get("evidence") or item.get("oid")!=baseline.get(path,{}).get("oid") for path,item in pins.items()):
+        errors.append("broken source references")
     stages=progress.get("stages",{})
     if set(stages)!=set(REQUIRED_STAGES):errors.append("missing or unknown progress stage")
     # Stage 2 scope: no false claims of complete search, training or strength.

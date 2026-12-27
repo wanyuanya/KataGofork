@@ -4,12 +4,15 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
-BASE="7c2d949c89872bcb040e8ee1189cd3193ee4a3bb"
+BASE="74ba865fe380a9b5805749a2feae04c693c4bda5"
 REPO="repos/wanyuanya/KataGofork"
 WORKFLOW=".github/workflows/katatank-audit.yml"
 REQUIRED={"official-build-reference","audit","NN smoke (pipeline)","NN smoke (network)","NN smoke (optimizer)",
           "CodeQL (c-cpp)","CodeQL (python)","independent / independent",
           "independent / semantic-probes","independent / optimizer-probes","Recheck live GitHub refs"}
+
+ARTIFACTS={"three-way-audit","independent-audit","semantic-probes-and-open-gaps",
+           "independent-optimizer-probes","codeql-c-cpp","codeql-python"}
 
 def api(path):
     cmd=["gh","api","--hostname","github.com",path]
@@ -62,13 +65,31 @@ def observe(heads):
     if not selected:return finish("MISSING_AUDIT")
     run=max(selected,key=lambda r:r["id"])
     result.update(run=run["id"],url=run["html_url"],attempt=run["run_attempt"])
-    jobs=api(REPO+f'/actions/runs/{run["id"]}/jobs?per_page=100')["jobs"]
+    page=api(REPO+f'/actions/runs/{run["id"]}/jobs?per_page=100')
+    jobs=page["jobs"]
+    if len(jobs)!=page.get("total_count",len(jobs)) or len({j["name"] for j in jobs})!=len(jobs):
+        return finish("AMBIGUOUS_JOBS")
     outcomes={j["name"]:j["conclusion"] or j["status"] for j in jobs}
     result.update(jobs=outcomes)
     if any(x in ("failure","cancelled","timed_out") for x in outcomes.values()):return finish("CHECK_FAILED")
     if run["status"]!="completed":return finish("PENDING")
     missing=sorted(n for n in REQUIRED if outcomes.get(n)!="success")
     if run["conclusion"]!="success" or missing:return finish("UNVERIFIED",missing=missing)
+    # A successful job without its output cannot provide a current receipt.
+    page=api(REPO+f'/actions/runs/{run["id"]}/artifacts?per_page=100')
+    files=page["artifacts"]
+    digests={}
+    for item in files:
+        name=item["name"]
+        if name not in ARTIFACTS:continue
+        if (name in digests or item["expired"] or item["size_in_bytes"]<=0 or
+                item.get("workflow_run",{}).get("head_sha")!=sha or
+                not re.fullmatch("sha256:[0-9a-f]{64}",item.get("digest") or "")):
+            return finish("INVALID_ARTIFACT",artifact=name)
+        digests[name]=item["digest"]
+    if len(files)!=page["total_count"] or digests.keys()!=ARTIFACTS:
+        return finish("MISSING_ARTIFACTS",missing=sorted(ARTIFACTS-digests.keys()))
+    result.update(artifact_digests=digests)
     # A branch may move while the run and job endpoints are being read.
     if read_heads()!=heads:return finish("HEADS_MOVED")
     return finish("CHECKS_PASSED")
