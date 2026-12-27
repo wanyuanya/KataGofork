@@ -17,8 +17,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/wanyuanya/KataGofork/git/blobs/db2b8fab474c588b0b32c930305dbf883ec1bff9 --jq .content | base64 -d > "$RUNNER_TEMP/live_watch.py"
-          test "$(git hash-object "$RUNNER_TEMP/live_watch.py")" = db2b8fab474c588b0b32c930305dbf883ec1bff9
+          gh api repos/wanyuanya/KataGofork/git/blobs/9504f261fbd40e64d417184af21306ef4485cc8d --jq .content | base64 -d > "$RUNNER_TEMP/live_watch.py"
+          test "$(git hash-object "$RUNNER_TEMP/live_watch.py")" = 9504f261fbd40e64d417184af21306ef4485cc8d
           rc=0
           python "$RUNNER_TEMP/live_watch.py" > snapshot.json || rc=$?
           cat snapshot.json

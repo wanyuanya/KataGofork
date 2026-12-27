@@ -39,16 +39,24 @@ class GameSource:
     initial:object
     evaluator:object
     make_search:object
+    root_policy:bool=False
 
-def verify_game(source):
+def verify_game(source,derived=None):
     source.evaluator.verify()
     data=read(source.path,source.initial,source.evaluator.fingerprint)
     # Stronger than a replay: rerun the exact experimental search from the
     # supplied trusted evaluator and factory. Both must match the producer.
-    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"])
+    labels=[] if source.root_policy else None
+    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"],root_policy=labels)
     for k in data:
         if not np.array_equal(data[k],actual[k]):
             raise ValueError("deterministic search mismatch: "+k)
+    if labels is not None:
+        target=np.stack(labels)
+        if target.shape!=data["search_visits"].shape or (target[data["search_visits"]==0]!=0).any():
+            raise ValueError("root target support")
+        if derived is None:raise ValueError("missing derived target storage")
+        derived["root_policy"]=target
     return data
 
 def select_window(row_counts,min_rows=250000,max_rows=None,exponent=1.,expand=1.,scale=None):
@@ -78,7 +86,8 @@ class VerifiedWindow:
         self._trajectory=[] if trajectory_auxiliary else None
         self._games=[];self._td=[];identities=set();used_bytes=0
         for source in sources:
-            data=verify_game(source)
+            derived={}
+            data=verify_game(source,derived)
             identity=(data["initial_state_sha256"],data["model_fingerprint"],data["seed"])
             if identity in identities:raise ValueError("duplicate game")
             identities.add(identity)
@@ -89,8 +98,11 @@ class VerifiedWindow:
                 labels=derive(data,source.initial)
                 used_bytes+=sum(v.nbytes for v in labels.values())
                 self._trajectory.append(labels)
+            data.update(derived)
+            used_bytes+=sum(v.nbytes for v in derived.values())
             if used_bytes>max_memory_bytes:raise ValueError("bounded window memory limit")
             self._games.append(data);self._td.append(td)
+        if len({"root_policy" in game for game in self._games})!=1:raise ValueError("mixed policy targets")
         self.indices,self.desired,self.used=select_window([len(g["seat"]) for g in self._games],min_rows,max_rows)
         if keep_rows is not None and (type(keep_rows)!=int or keep_rows<1):raise ValueError("keep rows")
         self.kept=min(self.used,keep_rows) if keep_rows is not None else self.used
@@ -105,7 +117,7 @@ class VerifiedWindow:
         if self.cursor+n>self.kept:raise StopIteration("no complete batch; tail remains unused")
         refs=self._refs[self.cursor:self.cursor+n]
         data=dict(schema="katatank-shuffled-rows-v1",source="verified_search_window")
-        for k in ROW_FIELDS:
+        for k in ROW_FIELDS+(("root_policy",) if "root_policy" in self._games[0] else ()):
             data[k]=np.stack([self._games[i][k][row] for i,row in refs])
         data["row_terminal_points"]=np.array([self._games[i]["terminal_points"][self._games[i]["seat"][row]] for i,row in refs],np.float32)
         td=np.stack([self._td[i][row] for i,row in refs])

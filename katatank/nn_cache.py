@@ -101,18 +101,25 @@ class CachedNetworkEvaluator(NetworkEvaluator):
     """
     def __init__(self,model,cache):
         super().__init__(model);self.cache=cache;self.hits=0;self.misses=0
-    def __call__(self,arena):
+    def evaluate_batch(self,arenas):
+        # Key the complete ordered batch. Repacking a subset of cache misses
+        # alone can change floating point arithmetic and thus a close decision.
         self.verify()
-        if arena.terminal:raise ValueError("terminal states should use referee labels")
-        key=state_key(arena,b"KataTank-NN-v2\0"+self.fingerprint.encode())
-        width=len(Direct._fields_);n=arena.n*(width+ACTION_COUNT)
-        payload=self.cache.get(key,n)
-        if payload is None:
-            self.misses+=1
-            values,priors=super().__call__(arena)
+        if not 1<=len(arenas)<=16 or any(a.terminal for a in arenas):raise ValueError("invalid live leaf batch")
+        prefix=b"KataTank-NN-v3\0"+self.fingerprint.encode()
+        raw=[state_key(a,prefix) for a in arenas]
+        group=hashlib.sha256(b"".join(hashlib.sha256(k).digest() for k in raw)).digest()
+        keys=[k+group+bytes([i]) for i,k in enumerate(raw)]
+        width=len(Direct._fields_)
+        cached=[self.cache.get(k,a.n*(width+ACTION_COUNT)) for a,k in zip(arenas,keys)]
+        if any(payload is None for payload in cached):
+            self.misses+=len(arenas)
+            results=super().evaluate_batch(arenas)
             self.verify()
-            payload=np.concatenate((np.array([[getattr(d,k) for k,_ in Direct._fields_] for d in values]).reshape(-1),priors.reshape(-1)))
-            self.cache.set(key,payload)
-        else:self.hits+=1
-        v=payload[:arena.n*width].reshape(arena.n,width)
-        return [Direct(*row) for row in v],payload[arena.n*width:].reshape(arena.n,ACTION_COUNT).copy()
+            for k,(values,priors) in zip(keys,results):
+                v=np.array([[getattr(d,f) for f,_ in Direct._fields_] for d in values])
+                self.cache.set(k,np.concatenate((v.reshape(-1),priors.reshape(-1))))
+            return results
+        self.hits+=len(arenas)
+        return [([Direct(*row) for row in v[:a.n*width].reshape(a.n,width)],
+                 v[a.n*width:].reshape(a.n,ACTION_COUNT).copy()) for v,a in zip(cached,arenas)]

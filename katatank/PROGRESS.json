@@ -1,7 +1,7 @@
 {
-  "baseline": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
-  "last_verified_port": "c25a35f81f6c2991c5018f7f5f8e523bb6e50bda",
-  "controller_commit": "bf8ffeff775e676a7df8a8962e6e9e78f8e17fba",
+  "baseline": "74ba865fe380a9b5805749a2feae04c693c4bda5",
+  "last_verified_port": "dc48640d5e3043f713f006462c17dc204709eeb2",
+  "controller_commit": "a62f2c5796dc444dabe137b52dd139cf9288ecd6",
   "stages": {
     "official_source": {
       "status": "passed",
@@ -17,19 +17,19 @@
     },
     "search_integration": {
       "status": "pending",
-      "blocker": "Checkpoint 32 opt-in wave parallel native transitions and read-only leaf evaluation passed independent actual two-thread overlap, abort cleanup and real network 2/4/6 repeat checks. Full original asynchronous search, transposition catch-up, atomic child lifecycle, live search cache/bias/cap, continuous actions and production timing remain pending."
+      "blocker": "Asynchronous leaves, actual joint-edge catch-up, root reuse and model-bound batch caching exercised. Native concurrent node publication, search evaluation cache, bias, visit caps and full game equivalence remain open."
     },
     "nn_integration": {
       "status": "pending",
-      "blocker": "V15 and two V17 architectures, optional Q and public encoding exercised. Grouped mixed-seat inference checked against individual model calls. No native backend parity, continuous-action or hidden-state reconstruction claim."
+      "blocker": "Single-file b7c96 public policy logits compared locally. No hidden-state reconstruction, full continuous controls or backend parity."
     },
     "selfplay_training": {
       "status": "pending",
-      "blocker": "Single-device window, optimizer and synchronized restart exercised on local CPU and CUDA synthetic fixtures. Original two-phase and wave reference checks passed on checkpoint 44. Upstream train bucket scheduling, daemon recovery, distributed training, multiplayer selection and production export remain incomplete."
+      "blocker": "Single-device restart, optional original train bucket and root targets, seat rotations, strict local selection verified on small fixtures. Directory daemons, full asynchronous and distributed training and multiplayer calibration remain open."
     },
     "export": {
       "status": "pending",
-      "blocker": "Public network inputs verified; native search still privileged. No <=10MB single Python or 100ms/online parity proof."
+      "blocker": "Local V17 NumPy policy under 10 MB. No full search, server package, latency or parity guarantee."
     },
     "strength_benchmark": {
       "status": "pending",
@@ -41,7 +41,7 @@
     "issue": "C++ random state mismatch at tick 64",
     "resolution": "Same compiled referee dynamic library; unchanged regression tests passed on 51894492685"
   },
-  "next": "Review current repository runs and check latest GitHub heads. Prioritize simultaneous search graph catch-up, persistent bias/cache, original train bucket and public state equivalence. No competition submission or strength claim.",
+  "next": "Read live heads, staging, push and artifacts before trusting any record. Continue native concurrency, bias, cache, partial observability, scheduling and held-out verification.",
   "constraints": [
     "Keep original master byte-identical to upstream pinned commit",
     "No simplification of KataGo algorithms",
@@ -59,12 +59,12 @@
     "no_merge": true
   },
   "fidelity_audit": {
-    "controller": "bf8ffeff775e676a7df8a8962e6e9e78f8e17fba",
+    "controller": "a62f2c5796dc444dabe137b52dd139cf9288ecd6",
     "ledger": "audit_control/FIDELITY_GAPS.json",
     "release": "BLOCKED",
-    "semantic_probes": "Checkpoint 44 original NPZ ordering comparison passed. Local checkpoint 45 compared independent interpreters, 16 rows at forced exit, 12 committed, 24 after restart. CPU AdamW extended to 48. Check current repository run before recording a new verified head.",
-    "codeql": "Checkpoint 44 reported 13 Python findings under katatank and 0 C++ findings there. Findings include unused imports and assertion style. Do not infer full correctness from job status.",
-    "actions": "New repository controller staging passed run 51940246557. Candidate pushes include the upstream OpenCL build. Read-only scheduled source monitor every 30 minutes, subject to GitHub runner availability.",
+    "semantic_probes": "Prior run 51940462751 passed. New evidence must be verified against the candidate run. No human approval.",
+    "codeql": "Prior push 51940462751 returned 13 Python and 0 C++ findings under katatank. Check current artifacts.",
+    "actions": "Controller staged in 52033808352. Live source observer requires six current artifacts and every mandatory job. GitHub schedules may be delayed.",
     "retention": "Source identity and parsed function inventory do not establish runtime parity. Scope excludes external C++ headers and GPU dialects from definition parsing. Inspect parse_warnings in upstream-inventory.json."
   },
   "previous_failure": {
@@ -90,5 +90,26 @@
     "original_rows_matched": 170,
     "changed_original_files": 0,
     "original_paths": 1952
+  },
+  "checkpoint45": {
+    "run": 51940462751,
+    "sha": "dc48640d5e3043f713f006462c17dc204709eeb2",
+    "status": "success",
+    "executed": 11,
+    "skipped": 1
+  },
+  "checkpoint46": {
+    "upstream": "74ba865fe380a9b5805749a2feae04c693c4bda5",
+    "prior_upstream": "7c2d949c89872bcb040e8ee1189cd3193ee4a3bb",
+    "controller_staging": 52033808352,
+    "observed_baseline_drift": 52032372853,
+    "promotion": "BLOCKED",
+    "scope": "Local evidence only until this exact candidate has its own independent run and receipts.",
+    "observed": "62 interface tests, 12 seat rotations, 96 compiled policy reductions, Hypothesis 240 budgets and 180 rotations, 720 corrupt cases rejected, 128 seeded validation rows, 36 public policy comparisons. No private opponent or server tests.",
+    "corrections": [
+      "Standalone policy initially omitted PLAYER_COUNTS. Injected it and verified separate module against direct logits.",
+      "Generated root labels initially changed raw NPZ schema. They now stay separate until post-replay assembly.",
+      "Local recovery guarded against edits while a test was in progress. Re-run on fixed source passed."
+    ]
   }
 }

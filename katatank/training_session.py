@@ -92,7 +92,25 @@ class Session:
             store._identities.add(identity)
             store._records.append(Record(path,item["sha256"],item["raw_sha256"],item["rows"],identity,dtype))
         if len(store._records)!=len(self.state["seen"]):raise ValueError("session row history")
-        for r in self.state["reports"]:self.checked(r)
+        producer=None
+        for index,r in enumerate(self.state["reports"]):
+            path=self.checked(r)
+            record=json.loads(path.read_bytes())
+            if record["cycle"]!=index or (producer is not None and record["producer_fingerprint"]!=producer):
+                raise ValueError("broken producer chain")
+            producer=record["next_producer_fingerprint"]
+            def artifact(name,sha):
+                if name not in ("gate.json","candidate.ckpt","baseline.ckpt","incumbent.ckpt","deferred.ckpt"):
+                    raise ValueError("unknown training evidence")
+                return self.checked(dict(relative=(path.parent/name).relative_to(self.root).as_posix(),sha256=sha))
+            artifact(record["selected_checkpoint"],record["selected_sha256"])
+            if record.get("gate_sha256"):
+                gate=json.loads(artifact("gate.json",record["gate_sha256"]).read_bytes())
+                artifact("candidate.ckpt",record["checkpoint_sha256"])
+                if (gate["games"]!=record["gate_games"] or not record["gate_replay_verified"]
+                        or not record["decisions_recomputed"] or gate["candidate_points"]!=record["gate_candidate_points"]
+                        or gate["baseline_points"]!=record["gate_baseline_points"]):
+                    raise ValueError("unverified rotation evidence")
 
     def publish(self,cycle,trainer,checkpoint,store,seen,trained,*,partial=None,report=None):
         rows=list(self.state["rows"])

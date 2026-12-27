@@ -192,7 +192,7 @@ class SimultaneousSearch:
         if isinstance(self.evaluator,NetworkEvaluator):self.evaluator.verify()
         return counts
 
-def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None):
+def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None,root_policy=None):
     """Sample actual marginal visit counts, not network priors.
     Return a joint action only for local self-play, not a competition agent.
     """
@@ -200,6 +200,10 @@ def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=N
         if expected_evaluator is not None and search.evaluator is not expected_evaluator:
             raise ValueError('search evaluator does not match collection model')
         visits=search.run(arena,playouts)
+        if root_policy is not None:
+            from katatank.child_selection import root_targets
+            labels=root_targets(search)
+            root_policy.extend(labels[i] for i in range(arena.n) if arena.match.S.tanks[i].alive)
         if root_q is not None:
             q=np.zeros((arena.n,ACTION_COUNT),np.float32)
             for i,arms in enumerate(search.root.arms):
@@ -219,7 +223,7 @@ def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=N
             joint[i]=dict(ACTIONS[chosen[i]])
     return joint,visits,chosen
 
-def collect_search_game(arena,evaluator,make_search,playouts,seed):
+def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=None):
     """Small local research collector, distinct from network-prior NPZ schema.
     Retains complete joint action replay and actual marginal search targets.
     No production batching, shuffling, checkpoint management or full loss.
@@ -233,7 +237,7 @@ def collect_search_game(arena,evaluator,make_search,playouts,seed):
     initial_hash=hashlib.sha256(initial_raw+bytes(initial_changes)).hexdigest()
     while not a.terminal:
         rows={i:encode(a,i) for i in range(a.n) if a.match.S.tanks[i].alive}
-        joint,visits,chosen=search_decision(a,make_search,playouts,rng,root_values,root_trace,evaluator,root_q)
+        joint,visits,chosen=search_decision(a,make_search,playouts,rng,root_values,root_trace,evaluator,root_q,root_policy)
         for i,row in rows.items():
             v=visits[i]
             if v.sum()!=playouts or (v[~row[2]]!=0).any() or v[chosen[i]]<=0:

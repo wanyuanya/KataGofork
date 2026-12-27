@@ -14,6 +14,9 @@ from katatank.trajectory import model_fingerprint
 LOAD="python/katago/train/load_model.py"
 LOAD_OID="3c086efb77d63122d659cccfeee1331f4a45a03f"
 SCHEMA="katatank-checkpoint-v2"
+# 74ba865 changed validation seeding only. Its train-step and save/load
+# bodies are identical to the reviewed parent. No other migration is allowed.
+PRE_VALIDATION_SEED_OID="a425910d96c0c7f66940e212b7c976bb1babf7d3"
 def check_sources():
     verify()
     for path,oid in ((SOURCE,OID),(LOAD,LOAD_OID)):
@@ -118,7 +121,7 @@ def load_checkpoint(path,device="cpu",expected_config=None,expected_batch=None,*
     s=ck["train_state"]
     opt=s.get("optimizer_name")
     legacy=s.get("tank_schema")=="katatank-checkpoint-v1" and opt=="SGD" and "tank_optimizer_digest" not in s
-    if not (legacy or s.get("tank_schema")==SCHEMA) or s.get("tank_source")!=OID or opt not in OPTIMIZERS or s.get("tank_io")!=[SPATIAL,GLOBAL,POS_LEN,ACTION_COUNT] or s.get("tank_feature_schema")!=FEATURE_SCHEMA:
+    if not (legacy or s.get("tank_schema")==SCHEMA) or s.get("tank_source") not in (OID,PRE_VALIDATION_SEED_OID) or opt not in OPTIMIZERS or s.get("tank_io")!=[SPATIAL,GLOBAL,POS_LEN,ACTION_COUNT] or s.get("tank_feature_schema")!=FEATURE_SCHEMA:
         raise ValueError("checkpoint schema/source/IO")
     if expected_optimizer is not None and opt!=expected_optimizer:raise ValueError("requested optimizer mismatch")
     if not legacy and optimizer_digest(ck["optimizer"])!=s.get("tank_optimizer_digest"):raise ValueError("optimizer fingerprint mismatch")
@@ -168,6 +171,15 @@ def load_checkpoint(path,device="cpu",expected_config=None,expected_batch=None,*
             if type(ids)!=list or any(type(i)!=str or not i for i in ids) or ids!=sorted(set(ids)):
                 raise ValueError("invalid map history")
             t.state[key]=ids
+    if "tank_root_policy" in s:
+        if s["tank_root_policy"] is not True:raise ValueError("invalid root policy profile")
+        t.state["tank_root_policy"]=True
+    if "tank_train_bucket" in s:
+        from katatank.train_budget import validate_budget
+        validate_budget(s["tank_train_bucket"])
+        t.state["tank_train_bucket"]=dict(s["tank_train_bucket"])
+    if set(t.state.get("tank_train_maps",[])) & set(t.state.get("tank_gate_maps",[])):
+        raise ValueError("overlapping training and gate history")
     if s.get("tank_unknown_history") or (legacy and samples):t.state["tank_unknown_history"]=True
     t.state["global_step_samples"]=samples
     if not t.adaptive:t.running.update(ck["running_metrics"])

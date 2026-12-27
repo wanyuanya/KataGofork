@@ -10,7 +10,7 @@ SOURCES={
  "python/katago/train/model_pytorch.py":"fb2a85c2d0595f74bac5ee538096441b52a34f4e",
  "python/katago/train/modelconfigs.py":"3e09f3f581f38ea009c8eb3f61c51def202fb80a",
  "python/katago/train/metrics_pytorch.py":"ef32c0345743e222777e1765b1c73cc7418c5821",
- "python/katago/train/data_processing_pytorch.py":"d0f8dfe4c928a38514718b69da8087e1f778eaa3",
+ "python/katago/train/data_processing_pytorch.py":"02e61dcb017b7464300e3193bcfe8d44aef37ea3",
 }
 def verify():
     for path,oid in SOURCES.items():

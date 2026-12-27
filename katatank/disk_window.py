@@ -36,11 +36,15 @@ class DiskStore:
 
     def add(self,source):
         raw_sha=digest(source.path)
-        data=verify_game(source)
+        derived={}
+        data=verify_game(source,derived)
         if digest(source.path)!=raw_sha:raise ValueError("raw game changed during verification")
         identity=(data["initial_state_sha256"],data["model_fingerprint"],data["seed"])
         if identity in self._identities:raise ValueError("duplicate game")
         fields={k:data[k] for k in ROW_FIELDS}
+        fields.update(derived)
+        if self._records and ("root_policy" in derived)!=("root_policy" in self._records[0].dtype.names):
+            raise ValueError("mixed policy targets")
         fields["row_terminal_points"]=np.asarray(data["terminal_points"][data["seat"]],np.float32)
         fields["td"]=targets(self.td_dll,data,self.area)
         if self.trajectory_auxiliary:

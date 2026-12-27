@@ -108,6 +108,16 @@ class PersistentMarginal:
         if self.handle:self.dll.kt_marginal_delete(self.handle);self.handle=None
     def __enter__(self):return self
     def __exit__(self,*args):self.close()
+    def promote(self):
+        if not self.handle:raise ValueError("closed marginal node")
+        fn=self.dll.kt_marginal_promote
+        fn.argtypes=[C.c_void_p,C.POINTER(C.c_double)]
+        fn.restype=C.c_int
+        out=(C.c_double*len(FIELDS))()
+        if fn(self.handle,out) or out[0]!=self.snapshot["visits"] or not all(math.isfinite(x) for x in out):
+            raise RuntimeError("root promotion changed visits or produced invalid statistics")
+        self.snapshot=dict(zip(FIELDS,out))
+        return dict(self.snapshot)
     def update(self,children):
         if not self.handle:raise ValueError("closed marginal node")
         dense=(Child*self.n)()

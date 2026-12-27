@@ -9,7 +9,7 @@ from collections import defaultdict
 from katatank.nn_model import ROOT,verify,forward,TRANSFORMER_CONFIGS,Q_CONFIGS,tank_model_config
 from katatank.nn_features import ACTION_COUNT
 SOURCE="python/train.py"
-OID="a425910d96c0c7f66940e212b7c976bb1babf7d3"
+OID="673bc76f8f975cb27e4dae215dbaa2cb2d0e815f"
 HELPER="python/katago/train/trainloop_helpers.py"
 HELPER_OID="b19e74def8167f3ed1b4c8ff13564408db690420"
 OPTIMIZERS=("SGD","AdamW","Muon")
@@ -61,7 +61,13 @@ def loss_parts(model,data,td,rows,*,auxiliary=False,trajectory_auxiliary=False,o
     visits=torch.from_numpy(data["search_visits"][rows]).to(device)
     if (visits<0).any() or (visits[~l]!=0).any() or (visits.sum(1)<=0).any():raise ValueError("invalid visits")
     policy,value,raw=forward(model,sp,g,l,i,p)
-    target=visits.float()/visits.sum(1,keepdim=True)
+    weights=visits
+    if "root_policy" in data:
+        weights=torch.from_numpy(data["root_policy"][rows]).to(device)
+        if (weights.dtype!=torch.int16 or weights.shape!=visits.shape or (weights<0).any()
+                or (weights[visits==0]!=0).any() or (weights.sum(1)<=0).any()):
+            raise ValueError("invalid root policy target")
+    target=weights.float()/weights.sum(1,keepdim=True)
     points=data["row_terminal_points"][rows] if source[0]=="katatank-shuffled-rows-v1" else data["terminal_points"][data["seat"][rows]]
     pts=torch.from_numpy(points/100).to(device)
     v=torch.stack((pts,1-pts,torch.zeros_like(pts)),1)

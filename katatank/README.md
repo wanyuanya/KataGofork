@@ -1,6 +1,6 @@
 # KataTank migration ledger
 Status: stage 1, interface contract only. No trained model, no official-physics parity, no strength claim.
-Baseline: lightvector/KataGo commit 7c2d949c89872bcb040e8ee1189cd3193ee4a3bb, tree 9c56d5aea46a5d1721f45141cec5fd6f3102033b.
+Baseline: lightvector/KataGo commit 74ba865fe380a9b5805749a2feae04c693c4bda5, tree 27f72b7bb93bed29695f8aafa87fcc6e869647bd.
 Reference: saved PYTHON-ARENA.md (public arena https://117.72.210.134/tanks/); live server version not verified.
 Preserve master exactly. Do not merge port back into master.
 Stages:

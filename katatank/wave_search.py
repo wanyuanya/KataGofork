@@ -25,8 +25,9 @@ class WaveSearch(SimultaneousSearch):
         self.inflight={};self.completed=0;self.unique_evaluations=0
     def run(self,arena,playouts):
         if self.leaf_batch==1:return super().run(arena,playouts)
-        if type(self.evaluator) is not NetworkEvaluator:
-            raise ValueError("batched inference requires the plain network evaluator")
+        from katatank.nn_cache import CachedNetworkEvaluator
+        if type(self.evaluator) not in (NetworkEvaluator,CachedNetworkEvaluator):
+            raise ValueError("batched inference requires a supported network evaluator")
         return self.run_parallel(arena,playouts,self.leaf_batch,batched=True)
     def _reserve(self,remaining):
         node=self.root;path=[]

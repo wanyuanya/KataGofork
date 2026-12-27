@@ -38,11 +38,11 @@ def upstream_defaults():
     return {k:int(re.search(r"^"+k+r"=(\d+)\b",src,re.M).group(1)) for k in names}
 def sha(path):
     with open(path,"rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
-def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None):
+def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None,cache=None,epoch_samples=0,train_ratio=None,root_policy=False):
     """provider(cycle) -> trusted (initial arena, map identifier, game seed).
     Local only; one pass through each selected row per cycle. Prior model
     snapshots are retained to reverify previous data in memory mode.
-    Optional paired gates select a local continuation checkpoint only.
+    Optional balanced gates select a local continuation checkpoint only.
     """
     import torch
     defaults=upstream_defaults()
@@ -52,10 +52,17 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
     if type(leaf_batch)!=int or not 1<=leaf_batch<=min(16,playouts):raise ValueError("leaf batch budget")
     validate_shuffle(shuffle_workers,shuffle_waves,disk_window)
     if session is not None and not disk_window:raise ValueError("recovery needs disk window")
+    if type(root_policy)!=bool or (trainer.state.get("tank_root_policy") and not root_policy):
+        raise ValueError("root policy profile changed")
+    if root_policy:trainer.state["tank_root_policy"]=True
+    if type(epoch_samples)!=int or epoch_samples<0 or epoch_samples%(6*trainer.batch_size) or epoch_samples>min(keep_rows,max_samples):
+        raise ValueError("budget epoch must contain whole Lookahead blocks")
+    if trainer.state.get("tank_train_bucket") and not epoch_samples:raise ValueError("cannot drop active train budget")
+    if train_ratio is not None and not epoch_samples:raise ValueError("ratio needs train budget")
     gate_maps=tuple(gate_maps)
     reserved={m for m,a in gate_maps}
-    if len(reserved)!=len(gate_maps) or any(a.n!=2 or a.terminal or a.tick!=0 for _,a in gate_maps):
-        raise ValueError("unique live paired 2P gate maps required")
+    if len(reserved)!=len(gate_maps) or any(a.n not in (2,4,6) or a.terminal or a.tick!=0 for _,a in gate_maps):
+        raise ValueError("unique live rotation gate maps required")
     trained=set(trainer.state.get("tank_train_maps",[]))
     reserved.update(trainer.state.get("tank_gate_maps",[]))
     if session is not None:trained.update(session.state["trained"])
@@ -95,7 +102,10 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
         incumbent=trainer if partial is None else session.trainer(partial["baseline"])
         use_swa=incumbent.swa_model is not None and int(incumbent.swa_model.n_averaged)>0
         frozen=copy.deepcopy(incumbent.swa_model.module if use_swa else incumbent.model).eval()
-        evaluator=NetworkEvaluator(frozen)
+        if cache is None:evaluator=NetworkEvaluator(frozen)
+        else:
+            from katatank.nn_cache import CachedNetworkEvaluator
+            evaluator=CachedNetworkEvaluator(frozen,cache)
         def factory(e=evaluator):return make_search(e)
         baseline=folder/"baseline.ckpt"
         trainer.state["tank_gate_maps"]=sorted(reserved)
@@ -109,7 +119,7 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
             entries=[]
         for idx,(initial,map_id,game_seed) in enumerate(provider(cycle) if partial is None else ()):
             if not isinstance(map_id,str) or not map_id or (map_id,game_seed,evaluator.fingerprint) in seen:raise ValueError("invalid or repeated game manifest")
-            if map_id in reserved or (gate_maps and initial.n!=2):raise ValueError("training and gate split or mode")
+            if map_id in reserved or (gate_maps and initial.n not in {a.n for _,a in gate_maps}):raise ValueError("training and gate split or mode")
             trained.add(map_id)
             seen.add((map_id,game_seed,evaluator.fingerprint))
             if progress:print(f"cycle={cycle} mode={initial.n} map={map_id} collecting",file=sys.stderr,flush=True)
@@ -122,7 +132,7 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
                 playouts_per_second=playouts*len(data["joint_replay"])/collect_seconds))
             rows=len(data["seat"])
             del data
-            source=GameSource(path,initial.clone(),evaluator,factory)
+            source=GameSource(path,initial.clone(),evaluator,factory,root_policy=root_policy)
             if store is None:sources.append(source)
             else:store.add(source)
             if progress:print(f"cycle={cycle} game={idx} rows={rows} saved",file=sys.stderr,flush=True)
@@ -133,14 +143,36 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
         else:
             window=store.window(seed=seed+cycle,min_rows=min_rows,keep_rows=keep_rows,
                                 shuffle_workers=shuffle_workers,shuffle_waves=shuffle_waves)
-        # Original synchronous script caps training per cycle; retain whole
-        # Lookahead cycles and no row repeats within this pass. No full
-        # original train-bucket/epoch claim.
-        steps=(min(window.kept,max_samples)//(6*trainer.batch_size))*6
-        if steps<6:raise ValueError("insufficient rows for one complete Lookahead cycle")
         before=model_fingerprint(incumbent.model);sample_before=incumbent.state["global_step_samples"]
+        trainer.state["tank_train_maps"]=sorted(trained)
+        budget=None
+        if epoch_samples:
+            from katatank.train_budget import allocate
+            previous=incumbent.state.get("tank_train_bucket")
+            new_rows=sum(row["rows"] for row in entries)
+            total=(previous["total_num_data_rows"] if previous else 0)+new_rows
+            ratio=defaults["MAX_TRAIN_PER_DATA"] if train_ratio is None else train_ratio
+            allowed,budget=allocate(previous,total,epoch_samples,ratio,max_samples,window.kept)
+            if partial is not None and trainer.state.get("tank_train_bucket")!=budget:
+                raise ValueError("restored training budget mismatch")
+            trainer.state["tank_train_bucket"]=budget
+            steps=allowed//trainer.batch_size
+        else:
+            steps=(min(window.kept,max_samples)//(6*trainer.batch_size))*6
+        if steps<6:
+            if not epoch_samples or partial is not None:raise ValueError("insufficient rows for one complete Lookahead cycle")
+            # As in stop-when-train-bucket-limited, no model update. Commit
+            # the new data and resume collecting at the next cycle.
+            selected=folder/"deferred.ckpt"
+            save_checkpoint(trainer,selected,config,allow_v17=True)
+            record=dict(cycle=cycle,source_commit=commit,source_dirty=dirty,status="COLLECT_MORE_ROWS",trained_samples=0,
+                selected_samples=sample_before,selected_checkpoint=selected.name,selected_sha256=sha(selected),new_games=entries,
+                producer_fingerprint=evaluator.fingerprint,next_producer_fingerprint=evaluator.fingerprint,train_bucket=budget)
+            (folder/"report.json").write_text(json.dumps(record,indent=2)+"\n")
+            if session is not None:session.publish(cycle+1,trainer,selected,store,seen,trained,report=folder/"report.json")
+            reports.append(record)
+            continue
         if session is not None:
-            trainer.state["tank_train_maps"]=sorted(trained)
             if partial is None:
                 session.save_progress(folder,cycle,trainer,store,seen,trained,window,entries,baseline,steps)
             else:
@@ -173,23 +205,32 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
             raw_before=before,raw_after=after,new_games=entries,window_rows=window.used,trained_samples=last["samples"]-sample_before,
             cumulative_samples=last["samples"],checkpoint_sha256=sha(ckpt),swa_snapshots=int(restored.swa_model.n_averaged) if restored.swa_model is not None else 0,
             elapsed_seconds=time.monotonic()-started,window_storage="disk" if store is not None else "memory",verified_disk_bytes=store.disk_bytes if store is not None else 0,status="RESEARCH_CANDIDATE_NOT_GATED")
+        record.update(train_bucket=budget,root_policy=root_policy,nn_cache_hits=getattr(evaluator,"hits",0),nn_cache_misses=getattr(evaluator,"misses",0))
         selected=ckpt
         if gate_maps:
             challenger=NetworkEvaluator(restored.swa_model.module if next_swa else restored.model)
-            if progress:print(f"cycle={cycle} paired gate games={2*len(gate_maps)}",file=sys.stderr,flush=True)
+            if progress:print(f"cycle={cycle} rotation gate games={sum(a.n for _,a in gate_maps)}",file=sys.stderr,flush=True)
             gate=evaluate_pairs(gate_maps,challenger,evaluator,make_search,playouts=playouts,seed=seed)
-            better=verify_pairs(gate,gate_maps,next_fp,evaluator.fingerprint,seed)
+            # Recompute the decisions without the collection cache.
+            fresh=(NetworkEvaluator(challenger.model),NetworkEvaluator(frozen))
+            better=verify_pairs(gate,gate_maps,next_fp,evaluator.fingerprint,seed,networks=fresh,make_search=make_search,playouts=playouts)
             if better and next_fp==evaluator.fingerprint:raise RuntimeError("identical producer scored differently")
             gate_path=folder/"gate.json"
             gate_path.write_text(json.dumps(gate,indent=2)+"\n")
             record.update(status="LOCAL_GATE_CANDIDATE" if better else "LOCAL_GATE_BASELINE",
                 gate_sha256=sha(gate_path),gate_games=gate["games"],gate_candidate_points=gate["candidate_points"],
-                gate_baseline_points=gate["baseline_points"],gate_replay_verified=True,challenger_fingerprint=next_fp)
+                gate_baseline_points=gate["baseline_points"],gate_replay_verified=True,decisions_recomputed=True,gate_mode_means=gate.get("mode_means"),challenger_fingerprint=next_fp)
             if not better:
-                if baseline.parent!=folder:
-                    import shutil
-                    baseline=Path(shutil.copyfile(baseline,folder/"baseline.ckpt"))
-                selected=baseline;restored=restore(baseline)
+                restored=restore(baseline)
+                # Reject weights and optimizer updates, never erase data exposure
+                # or refund the computed epochs. Preserve a partial-run baseline.
+                restored.state["tank_train_maps"]=sorted(trained)
+                restored.state["tank_gate_maps"]=sorted(reserved)
+                if budget is not None:restored.state["tank_train_bucket"]=budget
+                selected=folder/"baseline.ckpt"
+                if session is not None and selected==baseline:
+                    selected=folder/"incumbent.ckpt"
+                save_checkpoint(restored,selected,config,allow_v17=True)
                 record.update(next_producer_fingerprint=evaluator.fingerprint,next_producer_kind=record["producer_kind"])
             record["elapsed_seconds"]=time.monotonic()-started
             if progress:print(f"cycle={cycle} gate={gate['candidate_points']}/{gate['games']} selected={selected.name}",file=sys.stderr,flush=True)
@@ -222,7 +263,11 @@ def parser():
     p.add_argument("--resume",help="Restore synchronized checkpoint into a NEW window/output directory")
     p.add_argument("--optimizer",choices=OPTIMIZERS,help="Fresh run defaults to SGD. Resume inherits the saved optimizer.")
     p.add_argument("--leaf-batch",type=int,default=1,help="Unique joint leaves per wave, 1 for serial traversal")
-    p.add_argument("--gate-maps",type=int,default=0,help="Reserved paired 2P maps per cycle, zero disables local selection")
+    p.add_argument("--root-policy",action="store_true",help="Use the upstream non-LCB final selection and integer policy target on replay")
+    p.add_argument("--epoch-samples",type=int,default=0,help="Original train bucket epoch, multiple of batch * 6. Zero retains the legacy cap.")
+    p.add_argument("--max-train-per-data",type=float,help="Original bucket refill per new verified row")
+    p.add_argument("--nn-cache-power",type=int,choices=range(1,11),help="Enable native model and batch keyed NN cache")
+    p.add_argument("--gate-maps",type=int,default=0,help="Maps per requested mode, every seat tested. Zero disables local selection.")
     p.add_argument("--gate-map-start",type=int,help="First validation index in the train partition, disjoint from self-play")
     return p
 
@@ -233,7 +278,7 @@ def validate_launch(a):
     if not 1<=a.leaf_batch<=min(16,a.playouts):raise ValueError("leaf batch budget")
     if not 0<=a.gate_maps<=500 or bool(a.gate_maps)!=(a.gate_map_start is not None):raise ValueError("gate map range")
     if a.gate_maps:
-        if a.modes!=[2] or a.gate_map_start<0:raise ValueError("2P gate only")
+        if a.gate_map_start<0:raise ValueError("gate map start")
         if max(a.map_start,a.gate_map_start)<min(a.map_start+a.cycles*a.games_per_mode,a.gate_map_start+a.gate_maps):
             raise ValueError("gate and training maps overlap")
     if not 1<=a.threads<=32 or not 1<=a.games_per_mode<=500 or not 1<=a.cycles<=100:raise ValueError("thread/game/cycle budget")
@@ -242,6 +287,10 @@ def validate_launch(a):
     if a.optimistic and not a.auxiliary:raise ValueError("optimistic requires --auxiliary")
     if a.resume and a.map_start==0:raise ValueError("resume requires explicit nonzero map-start to avoid accidental map reuse")
     if not 1<=a.playouts<=10000 or not 1<=a.depth<=32 or a.batch<1 or a.swa_period<1 or a.min_rows<1 or a.keep_rows<6*a.batch or a.max_samples<6*a.batch:raise ValueError("search/training budget")
+    if a.epoch_samples<0 or a.epoch_samples%(6*a.batch) or a.epoch_samples>min(a.keep_rows,a.max_samples):raise ValueError("budget epoch")
+    if a.max_train_per_data is not None:
+        import math
+        if not a.epoch_samples or not math.isfinite(a.max_train_per_data) or a.max_train_per_data<=0:raise ValueError("train ratio")
     if not 0<=a.seed<2**32-a.cycles or a.seed+(a.map_start+a.cycles*a.games_per_mode)*6+6>=2**63:raise ValueError("seed budget")
     return a
 
@@ -272,12 +321,20 @@ def launch(a,session=None):
                 arena,ident=archive_arena(a.archive,n,idx)
                 yield arena,ident,a.seed+idx*6+n
     gates=[]
-    for j in range(a.gate_maps):
-        arena,ident=archive_arena(a.archive,2,a.gate_map_start+j)
-        gates.append((ident,arena))
+    for n in a.modes:
+        for j in range(a.gate_maps):
+            arena,ident=archive_arena(a.archive,n,a.gate_map_start+j)
+            gates.append((ident,arena))
     output=a.out if session is None else session.attempt()
-    trainer,reports=run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session)
-    return trainer,reports
+    from contextlib import ExitStack
+    with ExitStack() as resources:
+        cache=None
+        if a.nn_cache_power:
+            import tempfile
+            from katatank.nn_cache import NativeNNCache,build_cache
+            lib=build_cache(resources.enter_context(tempfile.TemporaryDirectory()))
+            cache=resources.enter_context(NativeNNCache(lib,a.nn_cache_power))
+        return run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session,cache=cache,epoch_samples=a.epoch_samples,train_ratio=a.max_train_per_data,root_policy=a.root_policy)
 
 def execute(argv):
     if "--continue-run" in argv:

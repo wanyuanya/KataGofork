@@ -26,7 +26,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "8762175df906cf6cb751df5ff25f08b1949196d4"
+      "oid": "548887c449a9d26bad59e6974d88774ce5d7c913"
     }
   },
   "katatank/README.md": {
@@ -36,17 +36,17 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "044d5eacb8025dd6beca930256324e6590da4257"
+      "oid": "5c123f0ead5ef26e4747bdf1c1f629016fbe66f8"
     }
   },
   ".github/workflows/katatank-audit.yml": {
     "status": "A",
-    "reason": "Use current repository controller, require recovery tests, and run the original Linux OpenCL reference on push.",
-    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "reason": "Include the rotation, target and budget regression and recheck the current remote after the audit.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "56d111a7d5650b92e331dffddf73c9860ae9fca6"
+      "oid": "554f989bdfcdd9dd8b70ea513eb28ada38e404c5"
     }
   },
   "katatank/manifest.json": {
@@ -176,12 +176,12 @@
   },
   "katatank/upstream_interfaces.json": {
     "status": "A",
-    "reason": "Record the original two-phase dispatch integration boundary.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Record original Git objects and specific reviewed source ranges.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "f5193b22af637d04d5de28b55c463b77c3cf2524"
+      "oid": "9dedce927dbf6cbf608da1ec3731cbfe22d21718"
     }
   },
   "katatank/preflight.sh": {
@@ -226,12 +226,12 @@
   },
   "katatank/PROGRESS.json": {
     "status": "A",
-    "reason": "Preserve previous repository evidence, record verified head and unresolved port gaps.",
-    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "reason": "Pin the actual successful parent and explicit open gaps to prevent false completion.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "500ebb859ad00f4782d59d12d5e59ad86b8ff92e"
+      "oid": "b79fb215a38a56575922d924e4efba408a14ca52"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -276,12 +276,12 @@
   },
   ".github/copilot-instructions.md": {
     "status": "A",
-    "reason": "Exact upstream FPU component and persistent GitHub agent review contract",
-    "reference": "cpp/search/searchexplorehelpers.cpp lines 265–321; controller 7933f1ba6a2e554c183785f36a2ea4ce0c595542; prior CI 51895510130; PR #1",
+    "reason": "Update only the reviewed original reference.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "3cece8ef03ff066986060e4f91211519a7430cec"
+      "oid": "47d688e250b89f3e643e5928e93698e22ce6d05d"
     }
   },
   "AGENTS.md": {
@@ -456,12 +456,12 @@
   },
   "katatank/child_selection.py": {
     "status": "A",
-    "reason": "Compile unchanged upstream child scoring body and verify root/pruning/virtual loss behavior",
-    "reference": "searchexplorehelpers.cpp 38–54,82–227; controller 6c22ecc3494bbc373af8e408ce295498c550858a; CI 51897620993",
+    "reason": "Compile the anchored final root reduction, normalization and integer target blocks against existing native arms.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "94e54ed13b52311e72fa637cb57fae2ddabce14f"
+      "oid": "075d7ed31dbf16a0540fcb8f58649c49b7803902"
     }
   },
   "katatank/test_child_selection.py": {
@@ -521,7 +521,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "f5448573e80cda1adc3f52605af4942870cbbc71"
+      "oid": "b4cfaa549d12418def6bddc271e9b3dc9027bc23"
     }
   },
   "katatank/recompute_bridge.py": {
@@ -531,7 +531,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "7a013224e9f9feb2459729e0d94eaaf8a3592b63"
+      "oid": "67b75caae5ff86a3ea009b0af12f7ad3ae904fd6"
     }
   },
   "katatank/test_recompute_bridge.py": {
@@ -601,7 +601,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "20491c76cd737aed4b82463beaf889a02002390a"
+      "oid": "26323a5f023d1d535333f69723c0d158f0ad8d17"
     }
   },
   "katatank/nn_smoke.py": {
@@ -661,7 +661,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "bb02601ca1767004872af392e606aaae7c504b2e"
+      "oid": "5d27fb7f9568bd293340b79eccd898749eca4ac2"
     }
   },
   "katatank/test_simultaneous_search.py": {
@@ -741,7 +741,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "5b1de11af22e4bdac26bed2b2f43acc5a06df56a"
+      "oid": "7e53efb61014971736cf703541b708cf48ac8349"
     }
   },
   "katatank/trainer_smoke.py": {
@@ -766,12 +766,12 @@
   },
   "katatank/checkpoint.py": {
     "status": "A",
-    "reason": "Verify optimizer layouts, slot integrity, steps and map provenance before restore",
-    "reference": "python/train.py 960-968,1777-1803,1895-1926; python/muon/muon.py; cpp/neuralnet/nneval.cpp 865-1033; cpp/command/gatekeeper.cpp 590; controller 58f45e7a7c0b3724125897d660054f031fed9716",
+    "reason": "Carry verified training budget, disjoint map history and support the prior source with unchanged update bodies.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "eaa5462d0e82fac18e0580c484a84a992aa49054"
+      "oid": "d434c3c244cb8eed4fe91c41d0952b71c95711c4"
     }
   },
   "katatank/checkpoint_smoke.py": {
@@ -831,7 +831,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "163bea6fe7a93a1acf2359e1ce44864254648dc3"
+      "oid": "e7e3b9463b400b975b8a1ae9b4dbeaf55f9d6317"
     }
   },
   "katatank/window_smoke.py": {
@@ -886,12 +886,12 @@
   },
   "katatank/nn_cache.py": {
     "status": "A",
-    "reason": "Fix last global score-parity boundary and reuse original NNCacheTable bounded LRU with native full key and real evaluator",
-    "reference": "model_pytorch.py ValueHead.forward; nneval.h 25–62, nneval.cpp 1589–1735; controller 8e3fb22297f02bf19eb8dc325e66405da9687a4c",
+    "reason": "Reuse original eviction logic with model, ordered leaf batch and seat-aware payload isolation.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "0374caa4ed5eb31493cd7d04b4eaf517b4984458"
+      "oid": "b753ab332fe157d9cc090d107a0d56c390dfa9d3"
     }
   },
   "katatank/nn_cache_smoke.py": {
@@ -941,7 +941,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "edef1f0d762321305c4671fb14886df6a9013f79"
+      "oid": "f880d6d6a04321af4e0091e925bd569e6888c29e"
     }
   },
   "katatank/test_wave_search.py": {
@@ -966,12 +966,12 @@
   },
   "katatank/synchronous_training.py": {
     "status": "A",
-    "reason": "Restore historical windows and pending cycle, seed and selected baseline. Retain the old new-window mode.",
-    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "reason": "Connect verified targets, original budget, bounded batched NN cache and model selection to recovery.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "517fb34f2403ed8e48f0d0f7a7d07ee293589bfe"
+      "oid": "e45d6d1f0be7e6c682f5cc6ccb7abda6c58ed30f"
     }
   },
   "katatank/cycle_smoke.py": {
@@ -996,12 +996,12 @@
   },
   "katatank/gatekeeper.py": {
     "status": "A",
-    "reason": "Check paired seat identities and native terminal replay before local continuation",
-    "reference": "python/train.py 960-968,1777-1803,1895-1926; python/muon/muon.py; cpp/neuralnet/nneval.cpp 865-1033; cpp/command/gatekeeper.cpp 590; controller 58f45e7a7c0b3724125897d660054f031fed9716",
+    "reason": "Rotate a single challenger through every seat, compare modes, replay physics and recompute decisions.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "ded3513c75ceecf84e796a82e3281af3c354c3ce"
+      "oid": "604bff6b5ef356e5e609688bd381e39e09494ef8"
     }
   },
   "katatank/gatekeeper_smoke.py": {
@@ -1211,7 +1211,7 @@
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "b4acfb68f8a917a6e1097d1ad13f80068900a64f"
+      "oid": "0503c160debc77584224f6ff91c0c9f792e0b2d2"
     }
   },
   "katatank/disk_smoke.py": {
@@ -1266,12 +1266,12 @@
   },
   ".github/workflows/katatank-watch.yml": {
     "status": "A",
-    "reason": "Half-hourly GitHub-only drift check with immutable observer and no candidate code execution.",
-    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "reason": "Verify the new source baseline and immutable controller plus six GitHub artifact receipts.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "a70465bb51bb6be6abc2e0f142869770d159e1ff"
+      "oid": "03b70f035c2296dff0bdbe2e1ace88258bf8a96d"
     }
   },
   "katatank/session_smoke.py": {
@@ -1286,12 +1286,72 @@
   },
   "katatank/training_session.py": {
     "status": "A",
-    "reason": "Commit trusted disk record identities and exact row cursor together with the synchronized optimizer and SWA checkpoint.",
-    "reference": "python/train.py save and Lookahead synchronization, python/katago/utils/training_data_generator.py queue semantics, checkpoint 44 parent Actions 51935270567 and current controller staging 51940246557",
+    "reason": "Bind prior selected weights, rotation reports, candidates and producer lineage to the recovery journal.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "6cc5fc3d6d4336dfc5c688d2418b399a1d4e47f6"
+      "oid": "1fcdb57c235ac87e84635c507d4b57e92977d76a"
+    }
+  },
+  "katatank/INTEGRATION_46.md": {
+    "status": "A",
+    "reason": "Document the reviewed baseline, source anchors, recovery and explicit research boundaries.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "5d87205d6ed4653f74ec316615aabf411b2ed5f8"
+    }
+  },
+  "katatank/async_search.py": {
+    "status": "A",
+    "reason": "Schedule asynchronous leaves, count catch-up on joint edges and retain an exact native successor across turns.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "b03987b282a54c488bcaee7843659695274c39bf"
+    }
+  },
+  "katatank/policy_export.py": {
+    "status": "A",
+    "reason": "Export a frozen b7c96 V17 model as a single NumPy public policy with inline weights.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "dbeab77d65c117c365e908452b074339977c326d"
+    }
+  },
+  "katatank/rotation_smoke.py": {
+    "status": "A",
+    "reason": "Exercise full seat rotations, root targets, replay, tampering, original cache and budget deferral.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "70f102230e248c2f4e5a969d2ddf4d39fdc61b95"
+    }
+  },
+  "katatank/test_async_search.py": {
+    "status": "A",
+    "reason": "Verify actual worker overlap, abort handling, root reuse and marginal counts for all three player counts.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "4f88b575f6a4e2ca44be108ab3fe63b078ff00ef"
+    }
+  },
+  "katatank/train_budget.py": {
+    "status": "A",
+    "reason": "Execute the upstream bucket refill, quota and counter rollback conditions on cumulative data.",
+    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "object": {
+      "mode": "100644",
+      "type": "blob",
+      "oid": "c5560a0f484c1440c9055de3b62122d8575c24f4"
     }
   }
 }

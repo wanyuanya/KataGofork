@@ -209,6 +209,17 @@ extern "C" void* kt_marginal_create(const KTRecompute::Params* p,const KTRecompu
  }catch(...){return nullptr;}
 }
 extern "C" void kt_marginal_delete(void* p) noexcept {delete static_cast<PersistentMarginal*>(p);}
+extern "C" int kt_marginal_promote(void* p,double* out) noexcept {
+ try {
+  auto* state=static_cast<PersistentMarginal*>(p);
+  if(!state||!out||state->parent.dirtyCounter.load()!=0)return -1;
+  state->s.searchParams.isRoot=1;
+  state->s.rootNode=&state->parent;
+  state->s.recomputeNodeStats(state->parent,state->thread,0,true);
+  state->output(out);
+  return 0;
+ }catch(...){return -1;}
+}
 extern "C" int kt_marginal_update(void* p,const Child* c,int n,double* out) noexcept {
  try{
   auto* ptr=static_cast<PersistentMarginal*>(p);
