@@ -4,13 +4,11 @@ and row-cache files are local trusted data; no reopening untrusted manifests.
 """
 from dataclasses import dataclass
 from pathlib import Path
-import hashlib,os,tempfile
+import os,tempfile
 import numpy as np
-from katatank.training_window import ROW_FIELDS,verify_game,select_window,upstream
+from katatank.training_window import ROW_FIELDS,verify_game,select_window,upstream,retained_rows
 from katatank.td_targets import targets
-
-def digest(path):
-    with open(path,"rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+from katatank.bench_archive import file_sha as digest
 
 @dataclass(frozen=True)
 class Record:
@@ -50,7 +48,9 @@ class DiskStore:
         if self.trajectory_auxiliary:
             from katatank.trajectory_targets import derive
             fields.update(derive(data,source.initial))
-        rows=len(data["seat"])
+        keep=retained_rows(data)
+        fields={k:v[keep] for k,v in fields.items()}
+        rows=len(fields["spatial"])
         dtype=np.dtype([(k,v.dtype,v.shape[1:]) for k,v in fields.items()])
         if any(v.shape[0]!=rows or v.dtype.hasobject for v in fields.values()):raise ValueError("invalid disk rows")
         # Array working-set estimate, not a decompression/RSS bound.

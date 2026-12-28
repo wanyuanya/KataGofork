@@ -193,3 +193,152 @@ def cycle(adapter):
     adapter.check("DECISION",dict(receipt=receipt,score=total(candidate),next_plan=after))
     adapter.commit(receipt,candidate,after)
     return after
+
+
+def summarize_duel(header, games):
+    """Keep paired-map evidence separate from the 29-player RSI experiment."""
+    from katatank.bench_archive import BABY_SHA, DUEL_SHA, DUEL_VERSION, partition
+    from katatank.referee_build import ARCHIVE_SHA
+    from katatank.contract import DECISION_TIMEOUT_MS
+    require(header["version"] == DUEL_VERSION and header["mode"] == 2 and
+            header["lineup"] == ["scout", "scout"] and header["archive"] == DUEL_SHA and
+            header["referee"] == ARCHIVE_SHA and header["opponent"] == BABY_SHA, "wrong duel protocol")
+    n = header["maps"]
+    split = header["split"]
+    require(type(n) is int and n > 0 and split in ("dev", "holdout"), "invalid split")
+    require(len(games) == len(header["schedule"]) == 2*n, "missing or extra games")
+    require(len(header["hero"]) == 64 and header["hero"] != BABY_SHA, "candidate identity")
+    keys = set()
+    totals = Counter()
+    losses = Counter()
+    seats = [0, 0]
+    for i, (expected, g) in enumerate(zip(header["schedule"], games)):
+        key, seed, seat = expected
+        require(type(seat) is int and seat == i % 2 and type(g["seat"]) is int and
+                (key, seed, seat) == (g["map_id"], g["seed"], g["seat"]), "map, seed or seat mismatch")
+        require(partition(key) == split, "map leakage")
+        if seat == 0:
+            require(key not in keys, "duplicate map")
+            keys.add(key)
+        else:
+            require((key, seed) == tuple(header["schedule"][i-1][:2]), "unpaired schedule")
+        p = g["points"]
+        require(type(p) in (int, float) and p in (0, 50, 100), "placement points")
+        require(type(g["native_calls"]) is int and g["native_calls"] > 0 and
+                0 < g["enemy_peak_ms"] <= DECISION_TIMEOUT_MS, "invalid native opponent")
+        require(0 < g["peak_ms"] < float("inf") and
+                g["timeout"] is (g["peak_ms"] > DECISION_TIMEOUT_MS) and
+                (not g["timeout"] or p == 0), "inconsistent timeout result")
+        seats[seat] += int(p == 100)
+        totals[p] += 1
+        if p == 0:
+            losses[g["cause"]] += 1
+    pairs = [games[i]["points"] + games[i+1]["points"] for i in range(0, 2*n, 2)]
+    tasks = []
+    if split == "holdout":
+        tasks.append("ARCHIVE_BLIND_RESULT_DO_NOT_TUNE")
+    else:
+        if any(g["timeout"] for g in games):
+            tasks.append("PROFILE_DECISION_LATENCY")
+        if losses["storm"]:
+            tasks.append("CHECK_ZONE_ENTRY_AND_PATHFINDING")
+        if losses["self"]:
+            tasks.append("CHECK_RICOCHET_AVOIDANCE")
+        if losses["opponent"]:
+            tasks.append("REPLAY_FIRST_HIT_AND_FIRE_WINDOWS")
+        if seats[0] != seats[1]:
+            tasks.append("COMPARE_SPAWN_AND_SEAT_EFFECTS")
+        if totals[100] < 2*n:
+            tasks.append("TRAIN_ON_DISJOINT_MAPS_REPEAT_PAIRED_DEV")
+        else:
+            tasks.append("EXPAND_INDEPENDENT_PAIRED_TEST")
+    return dict(version=header["version"], policy=header["hero"], split=split, maps=n,
+                wins=totals[100], draws=totals[50], losses=totals[0], seat_wins=seats,
+                swept_maps=pairs.count(200), split_maps=pairs.count(100), lost_both=pairs.count(0),
+                timeouts=sum(g["timeout"] for g in games), losses_by_cause=dict(losses),
+                native_calls=sum(g["native_calls"] for g in games),
+                peak_ms=max(g["peak_ms"] for g in games),
+                enemy_peak_ms=max(g["enemy_peak_ms"] for g in games),
+                next_tasks=tasks, release="BLOCKED")
+
+
+def duel_feedback(folder, traces, header, report):
+    """Derived only after the native referee replay and receipt checks."""
+    from katatank.bench_archive import file_sha
+    tasks = list(report["next_tasks"])
+    motion = Counter()
+    forward = 0
+    firing = 0
+    if header["split"] == "dev":
+        for trace in traces:
+            for tick, mine, _, _, _ in trace:
+                if tick >= 60:
+                    motion[mine["move"], mine["turn"]] += 1
+                    firing += mine["fire"]
+                    forward += mine["move"] > 0
+        if motion and len(motion) == 1:
+            tasks.insert(0, "REJECT_CONSTANT_MOVEMENT")
+        if motion and not firing:
+            tasks.insert(0, "REJECT_NO_FIRE")
+    return dict(receipt=file_sha(folder/"receipt.json"), schedule=fingerprint(header["schedule"]),
+                summary=report, battle_decisions=sum(motion.values()), forward=forward, fire=firing,
+                distinct_controls=len(motion), tasks=tasks)
+
+
+def next_duels(entries):
+    """One decision per development schedule. Reruns do not pool wins."""
+    if not entries:
+        raise ValueError("empty trial list")
+    groups = {}
+    for entry in entries:
+        r = entry["summary"]
+        if r["split"] != "dev":
+            continue
+        group = groups.setdefault(entry["schedule"], {"best":None, "trials":[]})
+        group["trials"].append(entry["receipt"])
+        if r["timeouts"] or any(k.startswith("REJECT_") for k in entry["tasks"]):
+            continue
+        score = (r["wins"], -r["losses"], min(r["seat_wins"]), r["swept_maps"])
+        if not group["best"] or score > tuple(group["best"]["score"]):
+            group["best"] = dict(receipt=entry["receipt"], policy=r["policy"], score=score)
+    # Retain unresolved regressions from older trials as checks for new ones.
+    tasks = list(dict.fromkeys(t for e in entries for t in e["tasks"]))
+    return dict(scope="local-2p", release="BLOCKED", history=fingerprint(entries),
+                trials=entries, development=groups, next_tasks=tasks)
+
+
+def refresh_duels():
+    """Re-read pinned inputs and full traces. No local candidate is executed."""
+    import argparse
+    import contextlib
+    import io
+    from katatank.bench_archive import duel
+    p = argparse.ArgumentParser(description=refresh_duels.__doc__)
+    p.add_argument("--archive", required=True)
+    p.add_argument("--baby", required=True)
+    p.add_argument("--trial", action="append", nargs=2, metavar=("FOLDER","POLICY"), required=True)
+    p.add_argument("--out", type=Path, required=True)
+    args = p.parse_args()
+    entries = []
+    for root, hero in args.trial:
+        plan = json.loads((Path(root)/"plan.json").read_bytes())
+        trial = argparse.Namespace(archive=args.archive, baby=args.baby, hero=hero, out=root,
+            split=plan["split"], maps=plan["maps"], start=plan["start"], verify=True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            entries.append(duel(trial))
+    result = next_duels(entries)
+    if args.out.exists():
+        existing = json.loads(args.out.read_bytes())
+        if (existing != json.loads(json.dumps(next_duels(existing["trials"]))) or
+                entries[:len(existing["trials"])] != existing["trials"]):
+            raise ValueError("prior decisions changed or history omitted")
+    tmp = args.out.with_suffix(".new")
+    with tmp.open("x", encoding="utf8") as f:
+        json.dump(result, f, indent=2, allow_nan=False)
+        f.write("\n")
+    tmp.replace(args.out)
+    print(json.dumps({"history":result["history"], "next_tasks":result["next_tasks"]}))
+
+
+if __name__ == "__main__":
+    refresh_duels()

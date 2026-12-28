@@ -1,5 +1,5 @@
 # KataTank migration ledger
-Status: stage 1, interface contract only. No trained model, no official-physics parity, no strength claim.
+Current work is recorded in [PROGRESS.json](PROGRESS.json). The 2P research loop has run locally. Physics equivalence, the full KataGo port and competitive strength remain unverified. See [paired testing](BENCHMARK.md).
 Baseline: lightvector/KataGo commit 74ba865fe380a9b5805749a2feae04c693c4bda5, tree 27f72b7bb93bed29695f8aafa87fcc6e869647bd.
 Reference: saved PYTHON-ARENA.md (public arena https://117.72.210.134/tanks/); live server version not verified.
 Preserve master exactly. Do not merge port back into master.
@@ -24,5 +24,5 @@ Only replace the game environment with the official Tank Arena environment, reta
 - CI requires the exact committed Git object fingerprint (mode, type, object ID) for every registered changed file other than the manifest itself. Update a fingerprint only alongside an explained change and reviewable tests. This is an integrity check, not an independent approval or proof of correctness.
 - Never infer a passing test or completed training from an architecture description. Record failed tests and missing evidence. Do not confuse local referee parity with live-server parity.
 - Keep original KataGo algorithms wherever game-independent. Changes to player model, action space, search backup, neural features/targets and runtime are permitted only to the extent required by Tank Arena, with source references and tests.
-- Acceptance: reproducible build, original regression checks, deterministic environment tests, end-to-end selfplay → shuffle → train → export → gatekeeper, resource-limit tests, then held-out matches. Report 2/4/6-player first-place rates separately, seeds, opponents, sample counts and uncertainty. Training is not yet available; no win guarantee.
-- CI is push/PR-triggered, not continuous wall-clock monitoring. Scheduled checking requires a separate default-branch control workflow or external scheduler; do not modify pristine master to add it.
+- Acceptance: reproducible build, original regression checks, deterministic environment tests, end-to-end selfplay → shuffle → train → export → gatekeeper, resource-limit tests, then held-out matches. Report 2/4/6-player first-place rates separately, seeds, opponents, sample counts and uncertainty. Local training is experimental. Only use 2P for the current study.
+- CI covers pushes and PRs targeting katatank. The existing default-branch monitor requests a live check twice an hour. It follows katatank and does not certify a separate PR head. Never modify pristine master.

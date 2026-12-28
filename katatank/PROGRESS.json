@@ -41,7 +41,7 @@
     "issue": "C++ random state mismatch at tick 64",
     "resolution": "Same compiled referee dynamic library; unchanged regression tests passed on 51894492685"
   },
-  "next": "Verify live refs, specific run and receipts. Measure public decision latency and fallback rate. Run reproducible training, then paired independent development tests. Retain timeout losses and require held-out evidence before a strength claim.",
+  "next": "Read current checks and replay the 2P evidence from BENCHMARK.md. Retire V17. Use training-only opponent observations to improve shot timing and survival, test the identical paired development schedule, and keep holdout sealed until a fixed candidate merits it. Finish remaining KataGo training and native search gaps separately.",
   "constraints": [
     "Keep original master byte-identical to upstream pinned commit",
     "No simplification of KataGo algorithms",
@@ -173,6 +173,26 @@
       "The strongest confirmed direct policy uses a separate hybrid controller and public geometry features. It is not an interchangeable search checkpoint.",
       "The adaptive local trainer is supervised. Full native search, unseen-map strength, timing and the eight open fidelity groups are unresolved.",
       "Independent checks on this revision require a new run. The receipt only covers revision 50."
+    ]
+  },
+  "checkpoint52": {
+    "profile": "paired-duel-2p-v1",
+    "promotion": "BLOCKED",
+    "receipt": {
+      "run": 52080442391,
+      "sha": "1cef37ce113c366ec8ffd4e59575da0765d1073b",
+      "status": "success",
+      "executed": 11,
+      "skipped": 1
+    },
+    "scope": "2P only. Compile original per-turn search limits and stochastic rounding. Preserve paired labels through full TD, then subsample. Verify private match evidence and carry failures across trials.",
+    "local": [
+      "77 local unit tests and 9 referee tests passed. A small 2P integration run made 168 joint decisions including 129 cheap, used 726 visits, retained 78 of 336 rows and trained on 24. This only tests data flow.",
+      "Same six development maps, both seats. Retired direct policy lost all 12 with one movement control. A separate public-observation opponent predictor and its control each won 1 and lost 11. No development gain."
+    ],
+    "blockers": [
+      "Previous receipt applies only to its named parent. Inspect current CI and findings separately. The frozen control branch and original tree must remain unchanged.",
+      "Full native search, surprise reweighting, reanalysis, distributed training, continuous controls, arena parity and strength are unresolved. No holdout, submission or promotion."
     ]
   }
 }

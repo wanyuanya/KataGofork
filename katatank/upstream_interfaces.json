@@ -231,9 +231,14 @@
       "evidence": "Original 200 games, 150 visits and one search thread pinned",
       "status": "original unchanged"
     },
+    "cpp/program/playsettings.h": {
+      "oid": "c2258201ac6e5fcafcce1ed25fdcf60760c78e37",
+      "evidence": "L47-56 exact declarations for the selfplay1 search limit and training weight parameters.",
+      "status": "unchanged; compiled in paired variable-visit self-play"
+    },
     "cpp/program/play.cpp": {
       "oid": "0cf3f02e5c6cdfec4a1d42574006e51169e41010",
-      "evidence": "Original extractQValueTargets L966–995 inspected; tank marginal arms use actual winloss mean and visit count, not a unique Go child; float targets and no score label 925-952 scale target to at least 10, clamp to 30000 and round to int16. Scout self-play separates non-LCB moves and LCB labels. See INTEGRATION_50.md.",
+      "evidence": "The optional 2P profile compiles L1180-1337 and L2482-2488. See BENCHMARK.md for scaled budgets and exclusions. Original extractQValueTargets L966–995 inspected; tank marginal arms use actual winloss mean and visit count, not a unique Go child; float targets and no score label 925-952 scale target to at least 10, clamp to 30000 and round to int16. Scout self-play separates non-LCB moves and LCB labels. See INTEGRATION_50.md.",
       "status": "original unchanged"
     },
     "python/muon/muon.py": {

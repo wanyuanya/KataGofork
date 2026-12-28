@@ -11,7 +11,9 @@ SCHEMA="katatank-search-visits-v1"
 SCALARS=set("schema source model_fingerprint seed playouts initial_state_sha256 end_tick terminal_state_sha256".split())
 ARRAYS=set("tick seat spatial global_input legal cell prep search_visits search_q_wl chosen joint_replay terminal_points root_values root_joint_offsets root_joint_actions root_joint_counts".split())
 SCOUT_SCHEMA="katatank-search-visits-v2"
+LIMIT_SCHEMA="katatank-search-visits-v3"
 def fields(schema):
+    if schema==LIMIT_SCHEMA:return SCALARS|{"profile"},ARRAYS|{"move_weights","visit_limits"}
     if schema==SCHEMA:return SCALARS,ARRAYS
     if schema==SCOUT_SCHEMA:return SCALARS|{"profile"},ARRAYS|{"move_weights"}
     raise ValueError("unknown search data schema")
@@ -21,7 +23,8 @@ def digest(arena):
     return hashlib.sha256(raw+bytes(changes)).hexdigest()
 def validate(data,initial,expected_fingerprint):
     scalars,arrays=fields(data.get("schema"))
-    scout=data["schema"]==SCOUT_SCHEMA
+    variable=data["schema"]==LIMIT_SCHEMA
+    scout=variable or data["schema"]==SCOUT_SCHEMA
     if set(data)!=scalars|arrays or data["source"]!="simultaneous_marginal_search":
         raise ValueError("search data schema")
     fp=data["model_fingerprint"]
@@ -48,6 +51,10 @@ def validate(data,initial,expected_fingerprint):
         shapes["move_weights"]=(m,ACTION_COUNT)
         if any(a.match._build_obs_conf(i)[0]["self"]["tankType"]!="scout" for i in range(n)):
             raise ValueError("wrong starting tank")
+    if variable:
+        if n!=2 or budget<2 or data["visit_limits"].dtype!=np.float64:
+            raise ValueError("invalid variable visits profile")
+        shapes["visit_limits"]=(steps,5)
     for k,shape in shapes.items():
         if data[k].shape!=shape:raise ValueError("shape: "+k)
     for k in ("tick","seat","cell","search_visits","chosen","joint_replay","root_joint_offsets","root_joint_actions","root_joint_counts"):
@@ -69,7 +76,14 @@ def validate(data,initial,expected_fingerprint):
         legal={i:encode(a,i) for i in live}
         marg=np.zeros((n,ACTION_COUNT),np.int64)
         sl=slice(int(off[step]),int(off[step+1]));aa=acts[sl];cc=counts[sl]
-        if int(cc.sum(dtype=np.int64))!=budget or len(set(map(tuple,aa.tolist())))!=len(aa):
+        active_budget=budget
+        if variable:
+            from katatank.selfplay_policy import visit_limit
+            limit=visit_limit(seed,a.tick,budget,data["root_values"][:step])
+            if not np.array_equal(data["visit_limits"][step],limit):
+                raise ValueError("visit cap or sample weight mismatch")
+            active_budget=limit[0]
+        if int(cc.sum(dtype=np.int64))!=active_budget or len(set(map(tuple,aa.tolist())))!=len(aa):
             raise ValueError("root trace budget or duplicate joint")
         for action,c in zip(aa,cc):
             for i,k in enumerate(action):
@@ -88,11 +102,11 @@ def validate(data,initial,expected_fingerprint):
             if not np.array_equal(data["search_visits"][row],marg[i]):raise ValueError("root marginal mismatch")
             if scout:
                 weights=data["move_weights"][row]
-                if (weights[marg[i]==0]!=0).any() or (a.tick<60 and marg[i,0]!=budget):
+                if (weights[marg[i]==0]!=0).any() or (a.tick<60 and marg[i,0]!=active_budget):
                     raise ValueError("self-play selection support")
                 chosen=choose(weights,seed,a.tick,i)[0]
             else:
-                chosen=int(rng.choice(ACTION_COUNT,p=marg[i].astype(np.float64)/budget))
+                chosen=int(rng.choice(ACTION_COUNT,p=marg[i].astype(np.float64)/active_budget))
             if chosen!=joint[i] or chosen!=data["chosen"][row]:raise ValueError("sampled action mismatch")
             wl,nr=data["root_values"][step,i]
             if abs(wl)>1+1e-6 or abs(nr)>1e-7:raise ValueError("unsupported root value")

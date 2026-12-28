@@ -203,7 +203,7 @@ class SimultaneousSearch:
         if isinstance(self.evaluator,NetworkEvaluator):self.evaluator.verify()
         return counts
 
-def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None,root_policy=None,*,selfplay_seed=None,move_weights=None):
+def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=None,expected_evaluator=None,root_q=None,root_policy=None,*,selfplay_seed=None,move_weights=None,quiet=False):
     """Use marginal visits by default. The scout profile samples reduced move weights.
     Return a joint action only for local self-play, not a competition agent.
     """
@@ -213,7 +213,7 @@ def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=N
         if selfplay_seed is not None:
             from katatank.selfplay_policy import configure,choose
             if move_weights is None:raise ValueError("missing self-play weight log")
-            configure(search,selfplay_seed)
+            configure(search,selfplay_seed,quiet=quiet)
         visits=search.run(arena,playouts)
         if root_policy is not None or selfplay_seed is not None:
             if selfplay_seed is not None:
@@ -242,7 +242,7 @@ def search_decision(arena,make_search,playouts,rng,root_values=None,root_trace=N
             joint[i]=dict(ACTIONS[chosen[i]])
     return joint,visits,chosen
 
-def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=None,selfplay=False):
+def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=None,selfplay=False,variable_visits=False):
     """Small local research collector, distinct from network-prior NPZ schema.
     Retains complete joint action replay and actual marginal search targets.
     No production batching, shuffling, checkpoint management or full loss.
@@ -253,16 +253,25 @@ def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=
     if type(seed)!=int or not 0<=seed<2**63 or not 1<=playouts<=10000:raise ValueError('seed or budget')
     if type(selfplay)!=bool:raise ValueError("invalid self-play profile")
     a=arena.clone();rng=np.random.default_rng(seed);records=[];replay=[];root_values=[];root_trace=[];root_q=[]
+    if type(variable_visits)!=bool or (variable_visits and (a.n!=2 or not selfplay or playouts<2)):
+        raise ValueError("variable visits require two scouts and >=2 full visits")
     move_weights=[] if selfplay else None
+    limit_log=[]
     initial_raw,initial_changes=a.native_state_bytes()
     initial_hash=hashlib.sha256(initial_raw+bytes(initial_changes)).hexdigest()
     while not a.terminal:
         rows={i:encode(a,i) for i in range(a.n) if a.match.S.tanks[i].alive}
-        joint,visits,chosen=search_decision(a,make_search,playouts,rng,root_values,root_trace,evaluator,root_q,root_policy,
-            selfplay_seed=seed if selfplay else None,move_weights=move_weights)
+        budget,quiet=playouts,False
+        if variable_visits:
+            from katatank.selfplay_policy import visit_limit
+            limit=visit_limit(seed,a.tick,playouts,root_values)
+            budget,quiet=limit[0],limit[2]
+            limit_log.append(limit)
+        joint,visits,chosen=search_decision(a,make_search,budget,rng,root_values,root_trace,evaluator,root_q,root_policy,
+            selfplay_seed=seed if selfplay else None,move_weights=move_weights,quiet=quiet)
         for i,row in rows.items():
             v=visits[i]
-            if v.sum()!=playouts or (v[~row[2]]!=0).any() or v[chosen[i]]<=0:
+            if v.sum()!=budget or (v[~row[2]]!=0).any() or v[chosen[i]]<=0:
                 raise RuntimeError("invalid search target")
             records.append((a.tick,i,row,v.copy(),int(chosen[i]),root_q[-1][i].copy()))
         replay.append(chosen.copy());a.advance(joint)
@@ -283,6 +292,9 @@ def collect_search_game(arena,evaluator,make_search,playouts,seed,*,root_policy=
     if selfplay:
         from katatank.selfplay_policy import PROFILE
         data.update(schema="katatank-search-visits-v2",profile=PROFILE,move_weights=np.stack(move_weights))
+    if variable_visits:
+        from katatank.search_data import LIMIT_SCHEMA
+        data.update(schema=LIMIT_SCHEMA,visit_limits=np.asarray(limit_log,dtype=np.float64))
     return data
 
 def policy_value_smoke_loss(model,data):
