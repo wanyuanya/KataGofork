@@ -6,16 +6,21 @@ import json
 import numpy as np
 from katatank.nn_features import encode,ACTIONS,ACTION_COUNT,FEATURE_SCHEMA
 from katatank.native_arena import NativeArena
-from katatank.bench_archive import ARCHIVE_SHA,split_maps
+from katatank.bench_archive import ARCHIVE_SHA, DUEL_SHA, duel_maps, file_sha, split_maps
 import zipfile,gzip
 
 SCHEMA="katatank-trajectory-v1"
 
 def archive_arena(path,mode,map_index):
     # Training split only. Private maps and opponents stay on the user's machine.
-    with open(path,"rb") as f:
-        if hashlib.file_digest(f,"sha256").hexdigest()!=ARCHIVE_SHA:
-            raise ValueError("archive hash mismatch")
+    identity = file_sha(path)
+    if identity == DUEL_SHA:
+        if mode != 2:
+            raise ValueError("this map archive supports only --modes 2")
+        ident, board, spawns, seed = next(duel_maps(path, "train", map_index, 1))
+        return NativeArena(board, spawns, ["scout"]*2, seed=seed), ident
+    if identity != ARCHIVE_SHA:
+        raise ValueError("archive hash mismatch")
     with zipfile.ZipFile(path) as z:
         maps=split_maps(z,mode,"train")
         if not 0<=map_index<len(maps):raise ValueError("training map index")

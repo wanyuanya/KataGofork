@@ -21,22 +21,22 @@
   },
   "katatank/audit.py": {
     "status": "A",
-    "reason": "Reject even same-tree commit drift and changes to original paths under optimized Python",
-    "reference": "python/train.py 960-968,1777-1803,1895-1926; python/muon/muon.py; cpp/neuralnet/nneval.cpp 865-1033; cpp/command/gatekeeper.cpp 590; controller 58f45e7a7c0b3724125897d660054f031fed9716",
+    "reason": "Verify two-seat 2P development results and preserve replay evidence and open work across sessions",
+    "reference": "katatank/BENCHMARK.md, katatank/native_arena.py, PYTHON-ARENA.md and checkpoint52",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "548887c449a9d26bad59e6974d88774ce5d7c913"
+      "oid": "11caba8019eaea379a1e32bba2db3369681b6399"
     }
   },
   "katatank/README.md": {
     "status": "A",
-    "reason": "Persist owner continuity and training acceptance requirements",
-    "reference": "Pinned KataGo and saved PYTHON-ARENA.md",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "5c123f0ead5ef26e4747bdf1c1f629016fbe66f8"
+      "oid": "4e90b15a7da57656cd2898291c9ef643d3eb6f42"
     }
   },
   ".github/workflows/katatank-audit.yml": {
@@ -176,12 +176,12 @@
   },
   "katatank/upstream_interfaces.json": {
     "status": "A",
-    "reason": "Pin the original general attention and search locations.",
-    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "d981d84671e702492898cdbc8e6dcfdb37937f3f"
+      "oid": "0c66513a7ace8a2bde90863adee79aae16f23d02"
     }
   },
   "katatank/preflight.sh": {
@@ -206,32 +206,32 @@
   },
   "katatank/bench_archive.py": {
     "status": "A",
-    "reason": "Reproducible private archive benchmark and evidence ledger",
-    "reference": "1_work.zip and CI run 51894110895",
+    "reason": "Verify two-seat 2P development results and preserve replay evidence and open work across sessions",
+    "reference": "katatank/BENCHMARK.md, katatank/native_arena.py, PYTHON-ARENA.md and checkpoint52",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "6deaa1f7418979ed6915517b8f50ce1bd99e3c12"
+      "oid": "b436e3772c64be3b759ceb4a60ea7dfea9ebc4b8"
     }
   },
   "katatank/BENCHMARK.md": {
     "status": "A",
-    "reason": "Reproducible private archive benchmark and evidence ledger",
-    "reference": "1_work.zip and CI run 51894110895",
+    "reason": "Verify two-seat 2P development results and preserve replay evidence and open work across sessions",
+    "reference": "katatank/BENCHMARK.md, katatank/native_arena.py, PYTHON-ARENA.md and checkpoint52",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "3c0734701a5ff8dcf5454cee64f0ee2fed386f96"
+      "oid": "90d2c8c940b0c08ff3282cbac3c0dc1f9b55f5cf"
     }
   },
   "katatank/PROGRESS.json": {
     "status": "A",
-    "reason": "Record verified 46 evidence and the unresolved local timing and strength limitations.",
-    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "reason": "Verify two-seat 2P development results and preserve replay evidence and open work across sessions",
+    "reference": "katatank/BENCHMARK.md, katatank/native_arena.py, PYTHON-ARENA.md and checkpoint52",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "fe479ac3c0e69ff4b0b0239f9e70e4b676e6496d"
+      "oid": "c789fc2be4ed73775f0f0cd906bd14f1cb3a43c0"
     }
   },
   "katatank/INDEPENDENT_AUDIT.md": {
@@ -626,12 +626,12 @@
   },
   "katatank/trajectory.py": {
     "status": "A",
-    "reason": "Verify the complete fingerprint using a single CUDA transfer.",
-    "reference": "KataGo 74ba865, katatank/INTEGRATION_47.md, previous push 52034289141, controller staging 52039302818.",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "08b38aeb8142574e88fd39801756b193cf9bd4a9"
+      "oid": "4df1e6a3067afd48753578859e07df9bad3d5a6e"
     }
   },
   "katatank/trajectory_smoke.py": {
@@ -656,12 +656,12 @@
   },
   "katatank/simultaneous_search.py": {
     "status": "A",
-    "reason": "Pack independent seat rows into network inference in request order",
-    "reference": "python/train.py 960-968,1777-1803,1895-1926; python/muon/muon.py; cpp/neuralnet/nneval.cpp 865-1033; cpp/command/gatekeeper.cpp 590; controller 58f45e7a7c0b3724125897d660054f031fed9716",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "a834f5cfa2f448007679bb84829f7b4d6a35f80c"
+      "oid": "fa6567b24c01b431ecc6b99320e4ca6823b8d11e"
     }
   },
   "katatank/test_simultaneous_search.py": {
@@ -696,12 +696,12 @@
   },
   "katatank/td_targets.py": {
     "status": "A",
-    "reason": "Original TD targets and loss with explicit fixed seat values; official verified Node24 workflow pins; retain independent blockers",
-    "reference": "trainingwrite.cpp 412–448,578–580; metrics_pytorch.py 129–137; controller 5529467ec87b8c74b8ce2bba99e8e71b29d576c9; prior CI 51903262473",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "0ee048e98b6a36a889f13bc853f646746feb02b5"
+      "oid": "fb8cf28548b01cc5f5016ab0476f7100901122bb"
     }
   },
   "katatank/test_td_targets.py": {
@@ -766,12 +766,12 @@
   },
   "katatank/checkpoint.py": {
     "status": "A",
-    "reason": "Carry verified training budget, disjoint map history and support the prior source with unchanged update bodies.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "830af75a65b7f7522fc4d001d469c84496c34f67"
+      "oid": "939d0aa046d6bdea2f9956bb005e848f1caea9e2"
     }
   },
   "katatank/checkpoint_smoke.py": {
@@ -796,12 +796,12 @@
   },
   "katatank/search_data.py": {
     "status": "A",
-    "reason": "Original V17 optional winloss Q head, actual native marginal targets, verified shuffle and checkpoint; no fabricated score label",
-    "reference": "cpp/program/play.cpp 966–995; trainingwrite.cpp 386–411; metrics_pytorch.py 90–118,887–931; model_pytorch.py 2844–2866; controller 78e6cbafa9f16a64dc73061f12f04f77cbaa266b",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "f6fbce8259ce8b6bd13cb278343789d0d4178d52"
+      "oid": "f369fee333dd60935529dd5cfbee8d64323cef13"
     }
   },
   "katatank/search_data_smoke.py": {
@@ -826,12 +826,12 @@
   },
   "katatank/training_window.py": {
     "status": "A",
-    "reason": "Integrate original opponent, future position and variance time objectives using verified trajectory labels, explicit multiplayer adaptation and independent oracle",
-    "reference": "metrics_pytorch.py 83–88,180–194,298–304,604–607,689–694,887–931; trainingwrite.cpp 600–613,790–820; train.py 156,162; controller 48a388c8a81248ed0c14f4d5ee8a427e2bfde997",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "498b8e6cb52ac43ffd8f6bb33d9799682f5b545e"
+      "oid": "4a5375488dfcb2265563a4b20dc6674ecf2d330a"
     }
   },
   "katatank/window_smoke.py": {
@@ -966,12 +966,12 @@
   },
   "katatank/synchronous_training.py": {
     "status": "A",
-    "reason": "Connect verified targets, original budget, bounded batched NN cache and model selection to recovery.",
-    "reference": "KataGo 74ba865. See katatank/INTEGRATION_46.md, prior run 51940462751 and independent staging 52033808352.",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "4fd1cc89da02c79483a24c9328f76c5233596423"
+      "oid": "2cf2a271a190f2e19e9a497cecb8c316b900281f"
     }
   },
   "katatank/cycle_smoke.py": {
@@ -1206,12 +1206,12 @@
   },
   "katatank/disk_window.py": {
     "status": "A",
-    "reason": "Preserve simple mode and enable verified parallel shuffle in the disk store.",
-    "reference": "python/shuffle.py blob 25c11680e0a61f47c3863e8ebf67464505d30cd1, python/selfplay/synchronous_loop.sh, controller v36, checkpoint 43 run 51932222717",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "0503c160debc77584224f6ff91c0c9f792e0b2d2"
+      "oid": "6303ce69c1585a2c963232f9ff356a3f0e54fe54"
     }
   },
   "katatank/disk_smoke.py": {
@@ -1386,12 +1386,12 @@
   },
   "katatank/selfplay_policy.py": {
     "status": "A",
-    "reason": "Scout training, exploration, separate target checks and limitations",
-    "reference": "cpp/configs/training/selfplay1.cfg, cpp/search/searchhelpers.cpp, cpp/search/searchresults.cpp, cpp/program/play.cpp",
+    "reason": "Wire original per-move search limits and stochastic rounding into paired 2P trajectories, TD targets and training",
+    "reference": "cpp/program/play.cpp lines 1180-1337 and 2482-2488, cpp/program/playsettings.h lines 47-56, katatank/BENCHMARK.md",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "67b642f3cf6e782a332178db7e35ad1c9f503acc"
+      "oid": "5b712afd04aa404506ffd95992d5c6f1b41ea004"
     }
   },
   "katatank/test_selfplay_policy.py": {
@@ -1416,12 +1416,12 @@
   },
   "katatank/rsi.py": {
     "status": "A",
-    "reason": "Reconstruct earlier match evidence and choose the next development trial",
-    "reference": "Local training orchestration and regression policy in INTEGRATION_51.md",
+    "reason": "Verify two-seat 2P development results and preserve replay evidence and open work across sessions",
+    "reference": "katatank/BENCHMARK.md, katatank/native_arena.py, PYTHON-ARENA.md and checkpoint52",
     "object": {
       "mode": "100644",
       "type": "blob",
-      "oid": "47e2faf9e37dabc8e0dff06d30f7869f4fd9a593"
+      "oid": "17dd8841183297923a600978d095d5a65e2db2ff"
     }
   },
   "katatank/test_rsi.py": {

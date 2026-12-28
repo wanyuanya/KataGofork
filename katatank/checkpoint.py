@@ -179,6 +179,10 @@ def load_checkpoint(path,device="cpu",expected_config=None,expected_batch=None,*
         if s["tank_selfplay_profile"]!=PROFILE or not t.state.get("tank_root_policy"):
             raise ValueError("invalid self-play settings")
         t.state["tank_selfplay_profile"]=PROFILE
+    if "tank_variable_visits" in s:
+        if s["tank_variable_visits"] is not True or "tank_selfplay_profile" not in t.state:
+            raise ValueError("invalid visit settings")
+        t.state["tank_variable_visits"]=True
     if "tank_train_bucket" in s:
         from katatank.train_budget import validate_budget
         validate_budget(s["tank_train_bucket"])

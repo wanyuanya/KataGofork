@@ -41,17 +41,20 @@ class GameSource:
     make_search:object
     root_policy:bool=False
     selfplay:bool=False
+    variable_visits:bool=False
 
 def verify_game(source,derived=None):
     source.evaluator.verify()
     data=read(source.path,source.initial,source.evaluator.fingerprint)
     # Stronger than a replay: rerun the exact experimental search from the
     # supplied trusted evaluator and factory. Both must match the producer.
-    from katatank.search_data import SCOUT_SCHEMA
-    if (data["schema"]==SCOUT_SCHEMA)!=source.selfplay or (source.selfplay and not source.root_policy):
+    from katatank.search_data import SCOUT_SCHEMA,LIMIT_SCHEMA
+    if (data["schema"]==LIMIT_SCHEMA)!=source.variable_visits:
+        raise ValueError("visit schedule mismatch")
+    if (data["schema"] in (SCOUT_SCHEMA,LIMIT_SCHEMA))!=source.selfplay or (source.selfplay and not source.root_policy):
         raise ValueError("self-play or root policy mismatch")
     labels=[] if source.root_policy else None
-    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"],root_policy=labels,selfplay=source.selfplay)
+    actual=collect_search_game(source.initial,source.evaluator,source.make_search,data["playouts"],data["seed"],root_policy=labels,selfplay=source.selfplay,variable_visits=source.variable_visits)
     for k in data:
         if not np.array_equal(data[k],actual[k]):
             raise ValueError("deterministic search mismatch: "+k)
@@ -62,6 +65,15 @@ def verify_game(source,derived=None):
         if derived is None:raise ValueError("missing derived target storage")
         derived["root_policy"]=target
     return data
+
+def retained_rows(data):
+    # Compute TD and future labels before filtering. Both seats share a turn.
+    if "visit_limits" not in data:
+        return slice(None)
+    keep=data["visit_limits"][:,4].astype(bool)[data["tick"]//4]
+    if not keep.any():
+        raise ValueError("no weighted training positions")
+    return keep
 
 def select_window(row_counts,min_rows=250000,max_rows=None,exponent=1.,expand=1.,scale=None):
     if not row_counts or any(type(n)!=int or n<=0 for n in row_counts) or type(min_rows)!=int or min_rows<1:
@@ -97,15 +109,20 @@ class VerifiedWindow:
             identities.add(identity)
             td=targets(td_dll,data,area)
             used_bytes+=sum(v.nbytes for v in data.values() if isinstance(v,np.ndarray))+td.nbytes
+            keep=retained_rows(data)
             if self._trajectory is not None:
                 from katatank.trajectory_targets import derive
                 labels=derive(data,source.initial)
                 used_bytes+=sum(v.nbytes for v in labels.values())
-                self._trajectory.append(labels)
+                self._trajectory.append({k:v[keep] for k,v in labels.items()})
             data.update(derived)
             used_bytes+=sum(v.nbytes for v in derived.values())
             if used_bytes>max_memory_bytes:raise ValueError("bounded window memory limit")
-            self._games.append(data);self._td.append(td)
+            # Only row-indexed fields enter the window, never truncate the replay.
+            if source.variable_visits:
+                for k in ROW_FIELDS+("seat","root_policy"):
+                    data[k]=data[k][keep]
+            self._games.append(data);self._td.append(td[keep])
         if len({"root_policy" in game for game in self._games})!=1:raise ValueError("mixed policy targets")
         self.indices,self.desired,self.used=select_window([len(g["seat"]) for g in self._games],min_rows,max_rows)
         if keep_rows is not None and (type(keep_rows)!=int or keep_rows<1):raise ValueError("keep rows")

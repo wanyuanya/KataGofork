@@ -1,10 +1,11 @@
 """Bounded synchronous local training cycles based on upstream synchronous_loop.sh.
 No automatic competition submission, no strength or gatekeeper claim.
 """
-import argparse,copy,hashlib,json,subprocess,re,sys,time
+import argparse,copy,json,subprocess,re,sys,time
 from pathlib import Path
 from contextlib import contextmanager
 from katatank.nn_model import ROOT,build_model
+from katatank.bench_archive import file_sha as sha
 from katatank.trajectory import model_fingerprint,archive_arena
 from katatank.simultaneous_search import NetworkEvaluator,collect_search_game
 from katatank.wave_search import WaveSearch
@@ -36,9 +37,7 @@ def upstream_defaults():
     src=(ROOT/"python/selfplay/synchronous_loop.sh").read_text()
     names=("NUM_GAMES_PER_CYCLE","NUM_THREADS_FOR_SHUFFLING","NUM_TRAIN_SAMPLES_PER_EPOCH","MAX_TRAIN_PER_DATA","NUM_TRAIN_SAMPLES_PER_SWA","BATCHSIZE","SHUFFLE_MINROWS","MAX_TRAIN_SAMPLES_PER_CYCLE","TAPER_WINDOW_SCALE","SHUFFLE_KEEPROWS")
     return {k:int(re.search(r"^"+k+r"=(\d+)\b",src,re.M).group(1)) for k in names}
-def sha(path):
-    with open(path,"rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
-def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None,cache=None,epoch_samples=0,train_ratio=None,root_policy=False,scout_selfplay=False):
+def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,max_samples,keep_rows,seed=123,max_memory_bytes=512*1024*1024,progress=False,disk_window=False,max_disk_bytes=100*1024**3,leaf_batch=1,gate_maps=(),shuffle_workers=0,shuffle_waves=1,session=None,cache=None,epoch_samples=0,train_ratio=None,root_policy=False,scout_selfplay=False,variable_visits=False):
     """provider(cycle) -> trusted (initial arena, map identifier, game seed).
     Local only; one pass through each selected row per cycle. Prior model
     snapshots are retained to reverify previous data in memory mode.
@@ -58,6 +57,11 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
     if type(scout_selfplay)!=bool or (scout_selfplay and not root_policy):raise ValueError("scout self-play requires root policy")
     if "tank_selfplay_profile" in trainer.state and (not scout_selfplay or trainer.state["tank_selfplay_profile"]!=PROFILE):
         raise ValueError("cannot drop or switch the self-play profile")
+    if type(variable_visits)!=bool or (variable_visits and (not scout_selfplay or playouts<2)):
+        raise ValueError("variable visits require scout self-play and at least two visits")
+    if trainer.state.get("tank_variable_visits") and not variable_visits:
+        raise ValueError("cannot drop variable visits on resume")
+    if variable_visits:trainer.state["tank_variable_visits"]=True
     if scout_selfplay:trainer.state["tank_selfplay_profile"]=PROFILE
     if root_policy:trainer.state["tank_root_policy"]=True
     if type(epoch_samples)!=int or epoch_samples<0 or epoch_samples%(6*trainer.batch_size) or epoch_samples>min(keep_rows,max_samples):
@@ -131,7 +135,7 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
             seen.add((map_id,game_seed,evaluator.fingerprint))
             if progress:print(f"cycle={cycle} mode={initial.n} map={map_id} collecting",file=sys.stderr,flush=True)
             start_game=time.monotonic()
-            data=collect_search_game(initial,evaluator,factory,playouts,game_seed,selfplay=scout_selfplay)
+            data=collect_search_game(initial,evaluator,factory,playouts,game_seed,selfplay=scout_selfplay,variable_visits=variable_visits)
             collect_seconds=time.monotonic()-start_game
             path=folder/f"game-{idx:06d}.npz";save(path,data,initial,evaluator.fingerprint)
             entries.append(dict(map_id=map_id,seed=game_seed,rows=len(data["seat"]),sha256=sha(path),mode=initial.n,
@@ -143,8 +147,14 @@ def run_cycles(trainer,config,output,provider,*,cycles,playouts,depth,min_rows,m
                 spread=(data["search_visits"][battles]>0).sum(axis=1)
                 entries[-1].update(profile=PROFILE,battle_rows=len(spread),visited_actions=int(spread.sum()),
                     single_action_rows=int((spread==1).sum()),fire_choices=int(((data["chosen"][battles]-7)%2).sum()))
+            if variable_visits:
+                from katatank.training_window import retained_rows
+                limits=data["visit_limits"]
+                entries[-1].update(raw_rows=rows,rows=int(retained_rows(data).sum()),
+                    cheap_turns=int(limits[:,3].sum()),visits=int(limits[:,0].sum()),
+                    playouts_per_second=float(limits[:,0].sum())/collect_seconds)
             del data
-            source=GameSource(path,initial.clone(),evaluator,factory,root_policy=root_policy,selfplay=scout_selfplay)
+            source=GameSource(path,initial.clone(),evaluator,factory,root_policy=root_policy,selfplay=scout_selfplay,variable_visits=variable_visits)
             if store is None:sources.append(source)
             else:store.add(source)
             if progress:print(f"cycle={cycle} game={idx} rows={rows} saved",file=sys.stderr,flush=True)
@@ -278,6 +288,7 @@ def parser():
     p.add_argument("--leaf-batch",type=int,default=1,help="Unique joint leaves per wave, 1 for serial traversal")
     p.add_argument("--root-policy",action="store_true",help="Use the upstream non-LCB final selection and integer policy target on replay")
     p.add_argument("--scout-selfplay",action="store_true",help="Lock scout and use selfplay1 root noise, temperature and LCB targets. Requires --root-policy.")
+    p.add_argument("--variable-visits",action="store_true",help="Scale pinned selfplay1 cheap/reduced search limits for paired scout decisions")
     p.add_argument("--epoch-samples",type=int,default=0,help="Original train bucket epoch, multiple of batch * 6. Zero retains the legacy cap.")
     p.add_argument("--max-train-per-data",type=float,help="Original bucket refill per new verified row")
     p.add_argument("--nn-cache-power",type=int,choices=range(1,11),help="Enable native model and batch keyed NN cache")
@@ -287,6 +298,8 @@ def parser():
 
 def validate_launch(a):
     if a.recoverable:a.disk_window=True
+    if getattr(a,"variable_visits",False) and (a.modes!=[2] or not a.scout_selfplay or a.playouts<2):
+        raise ValueError("--variable-visits requires --modes 2 --scout-selfplay and >=2 full visits")
     if getattr(a,"scout_selfplay",False) and not a.root_policy:raise ValueError("--scout-selfplay requires --root-policy")
     if a.save_every_steps<6 or a.save_every_steps%6:raise ValueError("checkpoint interval must be a multiple of 6")
     validate_shuffle(a.shuffle_workers,a.shuffle_waves,a.disk_window)
@@ -349,7 +362,7 @@ def launch(a,session=None):
             from katatank.nn_cache import NativeNNCache,build_cache
             lib=build_cache(resources.enter_context(tempfile.TemporaryDirectory()))
             cache=resources.enter_context(NativeNNCache(lib,a.nn_cache_power))
-        return run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session,cache=cache,epoch_samples=a.epoch_samples,train_ratio=a.max_train_per_data,root_policy=a.root_policy,scout_selfplay=getattr(a,"scout_selfplay",False))
+        return run_cycles(trainer,a.model,output,provider,cycles=a.cycles,playouts=a.playouts,depth=a.depth,min_rows=a.min_rows,max_samples=a.max_samples,keep_rows=a.keep_rows,seed=a.seed,max_memory_bytes=a.max_memory_mib*1024*1024,progress=True,disk_window=a.disk_window,max_disk_bytes=a.max_disk_gib*1024**3,leaf_batch=a.leaf_batch,gate_maps=gates,shuffle_workers=a.shuffle_workers,shuffle_waves=a.shuffle_waves,session=session,cache=cache,epoch_samples=a.epoch_samples,train_ratio=a.max_train_per_data,root_policy=a.root_policy,scout_selfplay=getattr(a,"scout_selfplay",False),variable_visits=getattr(a,"variable_visits",False))
 
 def execute(argv):
     if "--continue-run" in argv:
